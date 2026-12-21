@@ -1,6 +1,7 @@
 import { isAxiosError } from "axios";
 import { AlertTriangle } from "lucide-react";
 import type React from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,12 @@ interface ProposalErrorProps {
 /** Explains why applying or dismissing a proposal failed. */
 export const ProposalError: React.FC<ProposalErrorProps> = ({ error, items, onRetry }) => {
 	const { t } = useTranslation();
+	const alertRef = useRef<HTMLDivElement>(null);
+
+	// The card can end below the visible part of the chat: make sure the error is seen
+	useEffect(() => {
+		alertRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+	}, []);
 
 	const status = isAxiosError(error) ? error.response?.status : undefined;
 	const body = isAxiosError<AIProposalErrorBody>(error) ? error.response?.data : undefined;
@@ -49,7 +56,7 @@ export const ProposalError: React.FC<ProposalErrorProps> = ({ error, items, onRe
 	}
 
 	return (
-		<Alert variant="warning" className="flex items-start gap-2">
+		<Alert ref={alertRef} variant="warning" className="flex items-start gap-2">
 			<AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 			<AlertDescription className="min-w-0 flex-1 wrap-anywhere">
 				<p>{message}</p>
