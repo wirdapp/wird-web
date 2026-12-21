@@ -10,6 +10,8 @@ import editProfileI18nAr from "./editProfile.i18n.ar";
 import editProfileI18nEn from "./editProfile.i18n.en";
 import groupsI18nAr from "./groups.i18n.ar";
 import groupsI18nEn from "./groups.i18n.en";
+import insightsI18nAr from "./insights.i18n.ar";
+import insightsI18nEn from "./insights.i18n.en";
 import loginAr from "./login.i18n.ar";
 import loginEn from "./login.i18n.en";
 import moderatorsI18nAr from "./moderators.i18n.ar";
@@ -44,6 +46,7 @@ const translations = {
 			...contestResultsI18nEn,
 			...navbarI18nEn,
 			...publicI18nEn,
+			...insightsI18nEn,
 		},
 	},
 	ar: {
@@ -62,6 +65,7 @@ const translations = {
 			...contestResultsI18nAr,
 			...navbarI18nAr,
 			...publicI18nAr,
+			...insightsI18nAr,
 		},
 	},
 };

@@ -30,16 +30,19 @@ class InsightsServiceClass extends BaseService {
 	): Promise<InsightsMembersResponse> {
 		const { contestId, search, ordering, group, page, pageSize } = params;
 		const cid = this.getContestId(contestId);
-		const res = await this.axios.get<InsightsMembersResponse>(`/admin_panel/${cid}/stats/members/`, {
-			params: {
-				...this.rangeParams(params),
-				search: search || undefined,
-				ordering,
-				group,
-				page,
-				page_size: pageSize,
+		const res = await this.axios.get<InsightsMembersResponse>(
+			`/admin_panel/${cid}/stats/members/`,
+			{
+				params: {
+					...this.rangeParams(params),
+					search: search || undefined,
+					ordering,
+					group,
+					page,
+					page_size: pageSize,
+				},
 			},
-		});
+		);
 		return res.data;
 	}
 
