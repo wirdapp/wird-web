@@ -7,6 +7,7 @@ const EXAMPLE_KEYS = [
 	"ai-chat-example-criterion",
 	"ai-chat-example-countries",
 	"ai-chat-example-groups",
+	"ai-chat-example-propose",
 ] as const;
 
 interface EmptyStateProps {
