@@ -73,6 +73,8 @@ export interface PersonInfo {
 	username: string;
 	first_name: string;
 	last_name: string;
+	/** ISO alpha-2 code, null when unknown */
+	country?: string | null;
 }
 
 /** Legacy User type alias for backwards compatibility */
@@ -186,7 +188,6 @@ export interface ContestRaw {
 	contest_id: string;
 	name: string;
 	description: string;
-	country: string;
 	start_date: string;
 	end_date: string;
 	days_to_record_in_past?: number;
@@ -208,7 +209,6 @@ export interface ContestCreateData {
 	contest_id?: string;
 	name: string;
 	description?: string;
-	country?: string;
 	start_date: string;
 	end_date: string;
 	show_standings?: boolean;
@@ -219,7 +219,6 @@ export interface ContestCreateData {
 export interface ContestUpdateData {
 	name?: string;
 	description?: string;
-	country?: string;
 	start_date?: string;
 	end_date?: string;
 	days_to_record_in_past?: number;
