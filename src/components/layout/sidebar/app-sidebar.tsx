@@ -11,6 +11,7 @@ import { CreateContestPopup } from "../../Competition/create-contest-popup";
 import { JoinContestPopup } from "../../Competition/join-contest-popup";
 import { ContestSwitcher } from "./contest-switcher";
 import { NavMain } from "./nav-main";
+import { NavSupport } from "./nav-support";
 import { NavUser } from "./nav-user";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -31,6 +32,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 					<NavMain />
 				</SidebarContent>
 				<SidebarFooter>
+					<NavSupport />
 					<NavUser />
 				</SidebarFooter>
 				<SidebarRail />

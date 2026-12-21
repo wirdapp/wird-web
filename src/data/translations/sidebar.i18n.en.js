@@ -25,6 +25,12 @@ const sidebarI18nEn = {
 	ongingContst: "My Ongoing Contest",
 	pastContest: "My Past Contests",
 	participantsKey: "Participants",
+	"support-us": "Support us",
+	"contact-support": "Contact support",
+	"contact-support-description": "We're happy to help on WhatsApp.",
+	"support-copy-number": "Copy number",
+	"support-copied": "Copied",
+	"support-chat-whatsapp": "Chat on WhatsApp",
 	loading: "Loading",
 };
 
