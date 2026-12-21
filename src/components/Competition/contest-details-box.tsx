@@ -3,11 +3,13 @@ import dayjs from "dayjs";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { isAtLeastSuperAdmin } from "../../util/roles";
 import { useDashboardData } from "../../util/routes-data";
+import { UsageBadge } from "../ai-chat/usage-badge";
 import { ContestBadge } from "./contest-badge";
 
 export const ContestDetailsBox: React.FC = () => {
-	const { currentContest } = useDashboardData();
+	const { currentContest, currentUser } = useDashboardData();
 	const { t, i18n } = useTranslation();
 
 	if (!currentContest) {
@@ -54,6 +56,13 @@ export const ContestDetailsBox: React.FC = () => {
 						<ClipboardDocumentIcon className="h-4 w-4" />
 					</button>
 				</div>
+
+				{/* Only owner and super admins may use the AI assistant (and read its usage) */}
+				{isAtLeastSuperAdmin(currentUser?.role) && (
+					<div className="flex flex-wrap items-center gap-2 text-grey-dark">
+						{t("ai-chat-title")}: <UsageBadge linkTo="/dashboard/ai" />
+					</div>
+				)}
 			</div>
 		</div>
 	);

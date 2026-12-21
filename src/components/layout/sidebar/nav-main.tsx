@@ -1,3 +1,4 @@
+import { ReactComponent as AIAssistantIcon } from "assets/icons/ai-assistant.svg";
 import { ReactComponent as CompInfoIcon } from "assets/icons/competition-information.svg";
 import { ReactComponent as CriteriaIcon } from "assets/icons/criterias.svg";
 import { ReactComponent as GroupsIcon } from "assets/icons/group.svg";
@@ -72,6 +73,20 @@ export function NavMain() {
 								<NavLink to="/dashboard/insights/overview" onClick={() => setOpenMobile(false)}>
 									<InsightsIcon className="size-5" />
 									<span>{t("insights-title")}</span>
+								</NavLink>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					)}
+					{isSuperAdmin && (
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								asChild
+								isActive={isActive("/dashboard/ai")}
+								tooltip={t("ai-chat-title")}
+							>
+								<NavLink to="/dashboard/ai" onClick={() => setOpenMobile(false)}>
+									<AIAssistantIcon className="size-5" />
+									<span>{t("ai-chat-title")}</span>
 								</NavLink>
 							</SidebarMenuButton>
 						</SidebarMenuItem>

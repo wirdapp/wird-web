@@ -1,5 +1,7 @@
 import adminI18nAr from "./admin.i18n.ar";
 import adminI18nEn from "./admin.i18n.en";
+import aiI18nAr from "./ai.i18n.ar";
+import aiI18nEn from "./ai.i18n.en";
 import contestResultsI18nAr from "./contest-results.i18n.ar";
 import contestResultsI18nEn from "./contest-results.i18n.en";
 import contestCriteriaI18nAr from "./contestCriteria.i18n.ar";
@@ -47,6 +49,7 @@ const translations = {
 			...navbarI18nEn,
 			...publicI18nEn,
 			...insightsI18nEn,
+			...aiI18nEn,
 		},
 	},
 	ar: {
@@ -66,6 +69,7 @@ const translations = {
 			...navbarI18nAr,
 			...publicI18nAr,
 			...insightsI18nAr,
+			...aiI18nAr,
 		},
 	},
 };

@@ -1,4 +1,5 @@
 import { createBrowserRouter, redirect } from "react-router";
+import { AIChat } from "./components/ai-chat";
 import Competition from "./components/Competition";
 import ContestCriteria from "./components/ContestCriteria";
 import { ContestResults } from "./components/contest-results";
@@ -156,6 +157,14 @@ export const router = createBrowserRouter([
 							title: "insights-title",
 						}),
 						element: <Insights />,
+						errorElement: <ErrorBoundary />,
+					},
+					{
+						path: "ai",
+						loader: (): RouteData => ({
+							title: "ai-chat-title",
+						}),
+						element: <AIChat />,
 						errorElement: <ErrorBoundary />,
 					},
 				],
