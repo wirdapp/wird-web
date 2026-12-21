@@ -104,6 +104,7 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 						applySearch(e.target.value);
 					}}
 					placeholder={t("insights-search-members")}
+					aria-label={t("insights-search-members")}
 					className="sm:max-w-sm"
 				/>
 				<Select
