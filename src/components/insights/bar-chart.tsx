@@ -20,8 +20,9 @@ export const InsightsBarChart: React.FC<InsightsBarChartProps> = ({ data, label 
 	const rows = data.slice(0, MAX_BARS);
 
 	return (
+		// Axes are mirrored by hand for RTL, so the SVG text direction must stay ltr.
 		<ResponsiveContainer width="100%" height={rows.length * BAR_HEIGHT + 40}>
-			<BarChart data={rows} layout="vertical" style={{ direction: i18n.dir() }}>
+			<BarChart data={rows} layout="vertical" style={{ direction: "ltr" }}>
 				<CartesianGrid stroke="#f0f0f0" horizontal={false} />
 				<XAxis
 					type="number"

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import type { InsightsDateRange } from "../../types";
+import { useDashboardData } from "../../util/routes-data";
 import { parseIsoDate } from "./use-formatters";
 
 interface DateRangeFilterProps {
@@ -16,8 +17,13 @@ const toIso = (date: Date | undefined) => (date ? format(date, "yyyy-MM-dd") : u
 
 export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({ range, onChange }) => {
 	const { t } = useTranslation();
+	const { currentContest } = useDashboardData();
 	const start = range.startDate ? parseIsoDate(range.startDate) : undefined;
 	const end = range.endDate ? parseIsoDate(range.endDate) : undefined;
+
+	// Dates can only be picked inside the contest period (the calendar also opens there)
+	const contestStart = currentContest?.start_date.toDate();
+	const contestEnd = currentContest?.end_date.toDate();
 
 	return (
 		<div className="flex flex-wrap items-end gap-3">
@@ -28,7 +34,8 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({ range, onChang
 					onChange={(date) => onChange({ ...range, startDate: toIso(date) })}
 					placeholder={t("insights-pick-date")}
 					dateFormat="yyyy-MM-dd"
-					toDate={end}
+					fromDate={contestStart}
+					toDate={end ?? contestEnd}
 				/>
 			</div>
 			<div className="flex flex-col gap-1 w-full sm:w-52">
@@ -38,7 +45,8 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({ range, onChang
 					onChange={(date) => onChange({ ...range, endDate: toIso(date) })}
 					placeholder={t("insights-pick-date")}
 					dateFormat="yyyy-MM-dd"
-					fromDate={start}
+					fromDate={start ?? contestStart}
+					toDate={contestEnd}
 				/>
 			</div>
 			{(start || end) && (

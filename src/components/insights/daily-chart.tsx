@@ -30,8 +30,9 @@ export const DailyChart: React.FC<DailyChartProps> = ({ data, series, height = 2
 	const isRtl = i18n.dir() === "rtl";
 
 	return (
+		// Axes are mirrored by hand for RTL, so the SVG text direction must stay ltr.
 		<ResponsiveContainer width="100%" height={height}>
-			<AreaChart data={data} style={{ direction: i18n.dir() }}>
+			<AreaChart data={data} style={{ direction: "ltr" }}>
 				<CartesianGrid stroke="#f0f0f0" vertical={false} />
 				<XAxis
 					dataKey="date"

@@ -30,7 +30,7 @@ export const OverviewTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =
 
 	if (isLoading) return <InsightsSkeleton cards />;
 	if (isError) return <InsightsError error={error} onRetry={refetch} />;
-	if (!data || (data.members.by_role.length === 0 && data.submissions.total === 0)) {
+	if (!data || (data.members.total_participants === 0 && data.submissions.total === 0)) {
 		return <Empty description={t("insights-empty")} className="py-20" />;
 	}
 
