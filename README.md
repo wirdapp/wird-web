@@ -35,7 +35,6 @@ bun dev            # Start dev server
 bun run build      # Production build (output: build/)
 bun run build:dev  # Development build
 bun run preview    # Preview production build
-bun test           # Run tests (Vitest)
 bun run lint       # Lint with Biome
 bun run lint:fix   # Lint and auto-fix
 bun run format     # Format with Biome
