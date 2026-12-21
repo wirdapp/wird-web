@@ -23,6 +23,88 @@ export interface AIMessageAuthor {
 
 export type AIMessageRole = "user" | "assistant";
 
+export type AIProposalStatus = "pending" | "applied" | "dismissed";
+
+export interface AIProposalOption {
+	id: UUID;
+	label: string;
+	is_correct: boolean;
+}
+
+interface AIProposalCriterionBase {
+	label: string;
+	description: string;
+	points: number;
+}
+
+// The criterion fields use the backend names (lower_bound, options, ...), which differ from the
+// criteria types of api.types.ts. `resourcetype` is the CamelCase serializer name.
+export interface AIProposalNumberCriterion extends AIProposalCriterionBase {
+	resourcetype: "NumberCriterion";
+	lower_bound: number;
+	upper_bound: number;
+}
+
+export interface AIProposalCheckboxCriterion extends AIProposalCriterionBase {
+	resourcetype: "CheckboxCriterion";
+	/** Left out by the server when blank: show "Yes" and "No" instead */
+	checked_label?: string;
+	unchecked_label?: string;
+}
+
+export interface AIProposalRadioCriterion extends AIProposalCriterionBase {
+	resourcetype: "RadioCriterion";
+	options: AIProposalOption[];
+}
+
+export interface AIProposalMultiCheckboxCriterion extends AIProposalCriterionBase {
+	resourcetype: "MultiCheckboxCriterion";
+	options: AIProposalOption[];
+	partial_points: boolean;
+}
+
+export interface AIProposalUserInputCriterion extends AIProposalCriterionBase {
+	resourcetype: "UserInputCriterion";
+	allow_multiline: boolean;
+}
+
+export type AIProposalCriterion =
+	| AIProposalNumberCriterion
+	| AIProposalCheckboxCriterion
+	| AIProposalRadioCriterion
+	| AIProposalMultiCheckboxCriterion
+	| AIProposalUserInputCriterion;
+
+export interface AIProposalItem {
+	/** `id` is null when the section does not exist yet: applying the proposal creates it */
+	section: { id: UUID | null; label: string };
+	criterion: AIProposalCriterion;
+}
+
+export interface AIProposalResult {
+	/** `created[i]` belongs to `items[i]` */
+	created: { criterion_id: UUID; section_id: UUID; label: string; resourcetype: string }[];
+	sections_created: { id: UUID; label: string }[];
+	/** ISO 8601 */
+	applied_at: string;
+	/** Username of the admin who applied it */
+	applied_by: string;
+}
+
+export interface AIProposal {
+	status: AIProposalStatus;
+	/** Plain text */
+	summary: string;
+	/** In the order of the card */
+	items: AIProposalItem[];
+	/** Only set once the proposal is applied */
+	result: AIProposalResult | null;
+}
+
+export interface AIProposalResponse {
+	proposal: AIProposal;
+}
+
 export interface AIMessage {
 	id: UUID;
 	role: AIMessageRole;
@@ -31,8 +113,8 @@ export interface AIMessage {
 	created_at: string;
 	/** Null for the assistant. The thread is shared, so user messages show who wrote them */
 	author: AIMessageAuthor | null;
-	/** Always null for now (a later feature adds proposal cards) */
-	proposal: unknown | null;
+	/** Only assistant messages can carry a proposal of criteria */
+	proposal: AIProposal | null;
 }
 
 export interface AIMessagesResponse {
@@ -51,4 +133,13 @@ export interface AIErrorBody {
 	detail?: string;
 	code?: "ai_quota_exceeded" | "ai_unavailable" | "ai_not_configured";
 	usage?: AIUsage;
+}
+
+/** Error body of the apply and dismiss endpoints */
+export interface AIProposalErrorBody {
+	detail?: string;
+	/** 409 when the proposal is already dismissed (apply) or applied (dismiss) */
+	code?: "proposal_dismissed" | "proposal_applied";
+	/** 400 when the contest changed since the proposal: nothing was created. `index` is 0-based */
+	errors?: { index: number; errors: unknown }[];
 }
