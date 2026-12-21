@@ -85,7 +85,7 @@ const UserListItem: React.FC<UserListItemProps> = ({ student, onChange }) => {
 						</Badge>
 						{country && CountryFlag && (
 							<span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-								<CountryFlag className="h-4 w-4 object-contain" />
+								<CountryFlag aria-hidden="true" className="h-4 w-4 object-contain" />
 								{getCountryName(country, i18n.language)}
 							</span>
 						)}
