@@ -5,6 +5,7 @@ import { ContestResults } from "./components/contest-results";
 import EditProfile from "./components/EditProfile";
 import Groups from "./components/Groups";
 import Home from "./components/Home";
+import { Insights } from "./components/insights";
 import Login from "./components/Login";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import Leaderboard from "./components/leaderboard";
@@ -143,6 +144,18 @@ export const router = createBrowserRouter([
 							title: "results-page",
 						}),
 						element: <ContestResults />,
+						errorElement: <ErrorBoundary />,
+					},
+					{
+						path: "insights",
+						loader: () => redirect("/dashboard/insights/overview"),
+					},
+					{
+						path: "insights/:tab",
+						loader: (): RouteData => ({
+							title: "insights-title",
+						}),
+						element: <Insights />,
 						errorElement: <ErrorBoundary />,
 					},
 				],

@@ -102,8 +102,12 @@ export function DatePicker({
 					mode="single"
 					selected={value}
 					onSelect={(date) => onChange?.(date)}
-					fromDate={fromDate}
-					toDate={toDate}
+					startMonth={fromDate}
+					endMonth={toDate}
+					disabled={[
+						...(fromDate ? [{ before: fromDate }] : []),
+						...(toDate ? [{ after: toDate }] : []),
+					]}
 					initialFocus
 				/>
 			</PopoverContent>

@@ -2,6 +2,7 @@ import { ReactComponent as CompInfoIcon } from "assets/icons/competition-informa
 import { ReactComponent as CriteriaIcon } from "assets/icons/criterias.svg";
 import { ReactComponent as GroupsIcon } from "assets/icons/group.svg";
 import { ReactComponent as HomeIcon } from "assets/icons/home.svg";
+import { ReactComponent as InsightsIcon } from "assets/icons/insights.svg";
 import { ReactComponent as LeaderBoard } from "assets/icons/leaderBoard.svg";
 import { ReactComponent as ResultsIcon } from "assets/icons/results.svg";
 import { ReactComponent as ParticipantsIcon } from "assets/icons/students.svg";
@@ -15,7 +16,7 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "@/components/ui/sidebar";
-import { isAtLeastSuperAdmin } from "../../../util/roles";
+import { isAtLeastAdmin, isAtLeastSuperAdmin } from "../../../util/roles";
 import { useDashboardData } from "../../../util/routes-data";
 
 const menuItems = [
@@ -34,6 +35,7 @@ export function NavMain() {
 	const { setOpenMobile } = useSidebar();
 
 	const isSuperAdmin = isAtLeastSuperAdmin(currentUser?.role);
+	const isAdmin = isAtLeastAdmin(currentUser?.role);
 
 	const isActive = (to: string, end?: boolean) => {
 		if (end) {
@@ -60,6 +62,20 @@ export function NavMain() {
 							</SidebarMenuButton>
 						</SidebarMenuItem>
 					))}
+					{isAdmin && (
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								asChild
+								isActive={isActive("/dashboard/insights")}
+								tooltip={t("insights-title")}
+							>
+								<NavLink to="/dashboard/insights/overview" onClick={() => setOpenMobile(false)}>
+									<InsightsIcon className="size-5" />
+									<span>{t("insights-title")}</span>
+								</NavLink>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					)}
 					{isSuperAdmin && (
 						<SidebarMenuItem>
 							<SidebarMenuButton
