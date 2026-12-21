@@ -2,19 +2,26 @@ import type React from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-// Raw HTML is not supported (react-markdown's default), so the content is always safe to render.
+// Raw HTML is not supported (react-markdown's default) and unsafe link addresses are dropped, so the
+// content is always safe to render. Images are not rendered at all: a remote image address could
+// leak data to another site, and the assistant never needs to show pictures.
 // `dir="auto"` lets Arabic answers flow right-to-left inside the English UI and the other way round.
 const components: Components = {
-	a: ({ node: _node, children, ...props }) => (
-		<a
-			{...props}
-			target="_blank"
-			rel="noopener noreferrer"
-			className="wrap-anywhere text-primary underline underline-offset-2"
-		>
-			{children}
-		</a>
-	),
+	// Links with an unsafe address (e.g. `javascript:`) arrive without an href: show plain text
+	a: ({ node: _node, children, href, ...props }) =>
+		href ? (
+			<a
+				{...props}
+				href={href}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="wrap-anywhere text-primary underline underline-offset-2"
+			>
+				{children}
+			</a>
+		) : (
+			<span>{children}</span>
+		),
 	p: ({ node: _node, ...props }) => (
 		<p dir="auto" className="my-2 first:mt-0 last:mb-0" {...props} />
 	),
@@ -71,7 +78,7 @@ const components: Components = {
 
 export const MarkdownMessage: React.FC<{ content: string }> = ({ content }) => (
 	<div className="min-w-0 wrap-anywhere">
-		<ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+		<ReactMarkdown remarkPlugins={[remarkGfm]} components={components} disallowedElements={["img"]}>
 			{content}
 		</ReactMarkdown>
 	</div>
