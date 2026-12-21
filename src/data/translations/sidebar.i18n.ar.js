@@ -25,6 +25,12 @@ const sidebarI18nAr = {
 	ongingContst: "مسابقتي المستمرة",
 	pastContest: "مسابقاتي السابقة",
 	participantsKey: "مشاركون",
+	"support-us": "ادعمنا",
+	"contact-support": "تواصل مع الدعم",
+	"contact-support-description": "يسعدنا مساعدتك عبر واتساب.",
+	"support-copy-number": "نسخ الرقم",
+	"support-copied": "تم النسخ",
+	"support-chat-whatsapp": "تحدث عبر واتساب",
 	loading: "جاري التحميل",
 };
 
