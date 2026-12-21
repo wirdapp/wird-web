@@ -10,7 +10,7 @@ const components: Components = {
 			{...props}
 			target="_blank"
 			rel="noopener noreferrer"
-			className="break-words text-primary underline underline-offset-2"
+			className="wrap-anywhere text-primary underline underline-offset-2"
 		>
 			{children}
 		</a>
@@ -70,7 +70,7 @@ const components: Components = {
 };
 
 export const MarkdownMessage: React.FC<{ content: string }> = ({ content }) => (
-	<div className="min-w-0 break-words">
+	<div className="min-w-0 wrap-anywhere">
 		<ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
 			{content}
 		</ReactMarkdown>

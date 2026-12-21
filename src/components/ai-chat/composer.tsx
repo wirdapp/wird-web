@@ -54,7 +54,7 @@ export const Composer: React.FC<ComposerProps> = ({
 					dir="auto"
 					aria-label={t("ai-chat-input-label")}
 					placeholder={t("ai-chat-input-placeholder")}
-					className="max-h-40 min-h-11 resize-none py-2.5"
+					className="max-h-40 min-h-11 w-0 min-w-0 flex-1 resize-none py-2.5"
 				/>
 				<Button
 					type="button"

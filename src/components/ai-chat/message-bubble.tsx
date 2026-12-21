@@ -40,7 +40,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
 			</span>
 			<p
 				dir="auto"
-				className="max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-ee-sm bg-primary px-4 py-3 text-primary-foreground"
+				className="max-w-full whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-ee-sm bg-primary px-4 py-3 text-primary-foreground"
 			>
 				{message.content}
 			</p>
@@ -62,7 +62,7 @@ export const PendingBubbles: React.FC<PendingBubblesProps> = ({ text }) => {
 			<div className="flex max-w-[85%] flex-col items-end gap-1 self-end">
 				<p
 					dir="auto"
-					className="max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-ee-sm bg-primary/80 px-4 py-3 text-primary-foreground"
+					className="max-w-full whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-ee-sm bg-primary/80 px-4 py-3 text-primary-foreground"
 				>
 					{text}
 				</p>

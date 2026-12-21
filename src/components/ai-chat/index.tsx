@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Result } from "@/components/ui/result";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { useAIMessages, useAIUsage, useSendAIMessage } from "../../services/ai/queries";
 import { AnimatedPage } from "../../ui/animated-page";
 import { isAtLeastSuperAdmin } from "../../util/roles";
@@ -23,6 +24,7 @@ const ChatView: React.FC = () => {
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const listRef = useRef<HTMLDivElement>(null);
 	const hasScrolled = useRef(false);
+	const { currentUser } = useDashboardData();
 
 	const messages = messagesQuery.data?.results ?? [];
 	// While the request runs, the text being sent is shown with a "thinking" bubble
@@ -88,10 +90,16 @@ const ChatView: React.FC = () => {
 	}
 
 	return (
-		<AnimatedPage className="flex h-[calc(100dvh-13rem)] min-h-[26rem] flex-col gap-3">
+		<AnimatedPage
+			className={cn(
+				"flex min-h-[26rem] flex-col gap-3",
+				// Leave room for the "email not verified" alert above the page
+				currentUser?.email_verified ? "h-[calc(100dvh-13rem)]" : "h-[calc(100dvh-20rem)]",
+			)}
+		>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<p className="max-w-2xl text-sm text-muted-foreground">{t("ai-chat-subtitle")}</p>
-				<UsageBadge />
+				<UsageBadge className="hidden sm:inline-flex" />
 			</div>
 			<div
 				ref={listRef}

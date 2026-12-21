@@ -24,11 +24,12 @@ export const UsageBadgeView: React.FC<UsageBadgeViewProps> = ({ usage, className
 
 	return (
 		<Badge
-			variant={exhausted ? "destructive" : "outline"}
+			variant="outline"
 			title={t("ai-chat-usage-resets", { time: formatDateTime(usage.resets_at) })}
 			className={cn(
 				"whitespace-nowrap font-medium",
 				low && "border-yellow-300 bg-yellow-50 text-yellow-800",
+				exhausted && "border-destructive/30 bg-destructive/10 text-destructive",
 				className,
 			)}
 		>
