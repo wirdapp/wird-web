@@ -62,10 +62,11 @@ const components: Components = {
 			{...props}
 		/>
 	),
-	// The wrapper makes wide tables scroll sideways instead of stretching the page on mobile
+	// The wrapper makes wide tables scroll sideways instead of stretching the page on mobile.
+	// `wrap-normal` undoes the `wrap-anywhere` of the message, which would break numbers mid-digit.
 	table: ({ node: _node, ...props }) => (
 		<div className="my-2 max-w-full overflow-x-auto rounded-lg border">
-			<table className="w-full border-collapse text-sm" {...props} />
+			<table className="w-full border-collapse text-sm wrap-normal" {...props} />
 		</div>
 	),
 	thead: ({ node: _node, ...props }) => <thead className="bg-muted" {...props} />,
