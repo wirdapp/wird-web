@@ -1,4 +1,4 @@
-import type { AIChatResponse, AIMessagesResponse, AIUsage } from "../../types";
+import type { AIChatResponse, AIMessagesResponse, AIProposalResponse, AIUsage } from "../../types";
 import { BaseService } from "../base.service";
 
 const MESSAGES_LIMIT = 50;
@@ -24,6 +24,29 @@ class AIServiceClass extends BaseService {
 		const res = await this.axios.post<AIChatResponse>(`/admin_panel/${cid}/ai/chat/`, {
 			message: params.message,
 		});
+		return res.data;
+	}
+
+	/** Creates the criteria (and their new sections) of the proposal on the assistant message */
+	async applyProposal(params: {
+		messageId: string;
+		contestId?: string;
+	}): Promise<AIProposalResponse> {
+		const cid = this.getContestId(params.contestId);
+		const res = await this.axios.post<AIProposalResponse>(
+			`/admin_panel/${cid}/ai/messages/${params.messageId}/proposal/apply/`,
+		);
+		return res.data;
+	}
+
+	async dismissProposal(params: {
+		messageId: string;
+		contestId?: string;
+	}): Promise<AIProposalResponse> {
+		const cid = this.getContestId(params.contestId);
+		const res = await this.axios.post<AIProposalResponse>(
+			`/admin_panel/${cid}/ai/messages/${params.messageId}/proposal/dismiss/`,
+		);
 		return res.data;
 	}
 }

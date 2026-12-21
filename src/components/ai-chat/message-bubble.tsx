@@ -1,8 +1,10 @@
 import { Sparkles } from "lucide-react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 import type { AIMessage } from "../../types";
 import { MarkdownMessage } from "./markdown-message";
+import { ProposalCard } from "./proposal-card";
 import { useAIFormatters } from "./use-ai-formatters";
 
 function authorName(message: AIMessage): string {
@@ -13,15 +15,26 @@ function authorName(message: AIMessage): string {
 
 interface MessageBubbleProps {
 	message: AIMessage;
+	/** True when this message carries the newest pending proposal of the thread */
+	isLatestPending?: boolean;
 }
 
-export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
+export const MessageBubble: React.FC<MessageBubbleProps> = ({
+	message,
+	isLatestPending = false,
+}) => {
 	const { t } = useTranslation();
 	const { formatTime } = useAIFormatters();
 
 	if (message.role === "assistant") {
 		return (
-			<div className="flex max-w-[92%] flex-col items-start gap-1 self-start">
+			<div
+				className={cn(
+					"flex max-w-[92%] flex-col items-start gap-1 self-start",
+					// The proposal card needs room for its criteria
+					message.proposal && "w-full sm:max-w-2xl",
+				)}
+			>
 				<span className="flex items-center gap-1 text-xs text-muted-foreground">
 					<Sparkles className="size-3.5 text-primary" aria-hidden="true" />
 					{t("ai-chat-assistant")} · {formatTime(message.created_at)}
@@ -29,6 +42,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
 				<div className="max-w-full rounded-2xl rounded-ss-sm bg-muted px-4 py-3">
 					<MarkdownMessage content={message.content} />
 				</div>
+				{message.proposal && (
+					<ProposalCard
+						messageId={message.id}
+						proposal={message.proposal}
+						isLatestPending={isLatestPending}
+					/>
+				)}
 			</div>
 		);
 	}

@@ -29,6 +29,8 @@ const ChatView: React.FC = () => {
 	const messages = messagesQuery.data?.results ?? [];
 	// While the request runs, the text being sent is shown with a "thinking" bubble
 	const pendingText = send.isPending ? send.variables : undefined;
+	// Older pending proposals are superseded: only the newest one can be applied or dismissed
+	const latestPendingId = [...messages].reverse().find((m) => m.proposal?.status === "pending")?.id;
 	const blocked = isNotConfigured(usage, send.error) || isQuotaExhausted(usage);
 
 	// Jump to the newest message when the chat opens, then scroll smoothly as messages arrive
@@ -82,7 +84,11 @@ const ChatView: React.FC = () => {
 		content = (
 			<>
 				{messages.map((message) => (
-					<MessageBubble key={message.id} message={message} />
+					<MessageBubble
+						key={message.id}
+						message={message}
+						isLatestPending={message.id === latestPendingId}
+					/>
 				))}
 				{pendingText && <PendingBubbles text={pendingText} />}
 			</>

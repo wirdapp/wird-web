@@ -1,6 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import type { AIChatResponse, AIErrorBody, AIMessagesResponse, AIUsage } from "../../types";
+import type {
+	AIChatResponse,
+	AIErrorBody,
+	AIMessagesResponse,
+	AIProposalResponse,
+	AIUsage,
+} from "../../types";
+import { contestCriteriaKeys } from "../contest-criteria/queries";
 import { getCurrentContestId } from "../contests/utils";
 import { AIService } from "./ai.service";
 
@@ -70,5 +77,65 @@ export function useSendAIMessage() {
 				queryClient.setQueryData<AIUsage>(aiKeys.usage(contestId), usage);
 			}
 		},
+	});
+}
+
+/** Puts the proposal returned by the server into its message of the cached thread */
+function setMessageProposal(
+	queryClient: QueryClient,
+	contestId: string | undefined,
+	messageId: string,
+	proposal: AIProposalResponse["proposal"],
+) {
+	queryClient.setQueryData<AIMessagesResponse>(aiKeys.messages(contestId), (old) =>
+		old
+			? {
+					results: old.results.map((message) =>
+						message.id === messageId ? { ...message, proposal } : message,
+					),
+				}
+			: old,
+	);
+}
+
+/** The proposal was changed by someone else (409) or is gone (404): show the real thread again */
+function refreshMessagesOnConflict(
+	queryClient: QueryClient,
+	contestId: string | undefined,
+	error: Error,
+) {
+	const status = isAxiosError(error) ? error.response?.status : undefined;
+	if (status === 409 || status === 404) {
+		queryClient.invalidateQueries({ queryKey: aiKeys.messages(contestId) });
+	}
+}
+
+// Applying and dismissing a proposal costs no AI message, so the usage is left alone.
+export function useApplyAIProposal() {
+	const queryClient = useQueryClient();
+	const contestId = getCurrentContestId();
+
+	return useMutation<AIProposalResponse, Error, string>({
+		mutationFn: (messageId) => AIService.applyProposal({ messageId, contestId }),
+		onSuccess: ({ proposal }, messageId) => {
+			setMessageProposal(queryClient, contestId, messageId, proposal);
+			// The criteria page shows the new sections and criteria
+			queryClient.invalidateQueries({ queryKey: contestCriteriaKeys.sectionsList(contestId) });
+			queryClient.invalidateQueries({ queryKey: contestCriteriaKeys.criteriaList(contestId) });
+		},
+		onError: (error) => refreshMessagesOnConflict(queryClient, contestId, error),
+	});
+}
+
+export function useDismissAIProposal() {
+	const queryClient = useQueryClient();
+	const contestId = getCurrentContestId();
+
+	return useMutation<AIProposalResponse, Error, string>({
+		mutationFn: (messageId) => AIService.dismissProposal({ messageId, contestId }),
+		onSuccess: ({ proposal }, messageId) => {
+			setMessageProposal(queryClient, contestId, messageId, proposal);
+		},
+		onError: (error) => refreshMessagesOnConflict(queryClient, contestId, error),
 	});
 }
