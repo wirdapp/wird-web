@@ -14,7 +14,6 @@ Public-facing pages and admin dashboard for the Wird app — a platform for mana
 - **i18n:** i18next (Arabic default, English supported, RTL)
 - **HTTP:** Axios with token refresh interceptors
 - **Linting/Formatting:** Biome
-- **Testing:** Vitest
 
 ## Getting Started
 
