@@ -24,7 +24,6 @@ import { useUpdateContest } from "../../../services/contests/queries";
 import type { Contest } from "../../../types";
 import { isAtLeastSuperAdmin } from "../../../util/roles";
 import { useDashboardData } from "../../../util/routes-data";
-import { CountrySelect } from "../../shared/country-select";
 
 interface EditCompetitionFormProps {
 	contest: Contest;
@@ -45,7 +44,6 @@ const EditCompetitionForm: React.FC<EditCompetitionFormProps> = ({ contest }) =>
 	const formSchema = z.object({
 		name: z.string().min(1, t("requiredField")),
 		description: z.string().optional(),
-		country: z.string().min(1, t("requiredField")),
 		start_date: z.string().min(1, t("requiredField")),
 		end_date: z.string().min(1, t("requiredField")),
 		days_to_record_in_past: z.number().min(1).optional(),
@@ -60,7 +58,6 @@ const EditCompetitionForm: React.FC<EditCompetitionFormProps> = ({ contest }) =>
 		defaultValues: {
 			name: contest.name || "",
 			description: contest.description || "",
-			country: contest.country || "",
 			start_date: contest.start_date ? dayjs(contest.start_date).format("YYYY-MM-DD") : "",
 			end_date: contest.end_date ? dayjs(contest.end_date).format("YYYY-MM-DD") : "",
 			days_to_record_in_past: contest.days_to_record_in_past || undefined,
@@ -74,7 +71,6 @@ const EditCompetitionForm: React.FC<EditCompetitionFormProps> = ({ contest }) =>
 		form.reset({
 			name: contest.name || "",
 			description: contest.description || "",
-			country: contest.country || "",
 			start_date: contest.start_date ? dayjs(contest.start_date).format("YYYY-MM-DD") : "",
 			end_date: contest.end_date ? dayjs(contest.end_date).format("YYYY-MM-DD") : "",
 			days_to_record_in_past: contest.days_to_record_in_past || undefined,
@@ -147,22 +143,6 @@ const EditCompetitionForm: React.FC<EditCompetitionFormProps> = ({ contest }) =>
 											{...field}
 										/>
 									</FormControl>
-									<FormMessage className="md:col-start-2" />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={form.control}
-							name="country"
-							render={({ field }) => (
-								<FormItem className="grid grid-cols-1 gap-2 md:grid-cols-[180px_1fr] md:items-center">
-									<FormLabel>{t("country")}</FormLabel>
-									<CountrySelect
-										value={field.value}
-										onValueChange={field.onChange}
-										placeholder={t("country")}
-										disabled={!canEdit || updateContest.isPending}
-									/>
 									<FormMessage className="md:col-start-2" />
 								</FormItem>
 							)}

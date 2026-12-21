@@ -83,7 +83,6 @@ export interface ChangePasswordFormValues {
 export interface ContestFormValues {
 	name: string;
 	description?: string;
-	country?: string;
 	daterange: [moment: unknown, moment: unknown];
 	show_standings?: boolean;
 	readonly_mode?: boolean;

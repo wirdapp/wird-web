@@ -3,7 +3,6 @@ import dayjs from "dayjs";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { getCountryFlagElement, getCountryName } from "../../data/countries";
 import { useDashboardData } from "../../util/routes-data";
 import { ContestBadge } from "./contest-badge";
 
@@ -14,8 +13,6 @@ export const ContestDetailsBox: React.FC = () => {
 	if (!currentContest) {
 		return null;
 	}
-
-	const Flag = getCountryFlagElement(currentContest.country, i18n.language);
 
 	const handleCopyCode = () => {
 		navigator.clipboard.writeText(currentContest.contest_id);
@@ -31,18 +28,6 @@ export const ContestDetailsBox: React.FC = () => {
 					<ContestBadge status={currentContest.status} variant="inline" />
 				</h2>
 				{currentContest.description && <h3>{currentContest.description}</h3>}
-
-				<div className="flex flex-wrap items-center gap-2 text-grey-dark">
-					{t("country")}:{" "}
-					<span>
-						{currentContest.country && (
-							<span className="inline-flex items-center gap-2">
-								<Flag style={{ display: "block", width: 24 }} />
-								{getCountryName(currentContest.country, i18n.language)}
-							</span>
-						)}
-					</span>
-				</div>
 
 				<div className="flex flex-wrap items-center gap-2 text-grey-dark">
 					{t("start-date")}:{" "}

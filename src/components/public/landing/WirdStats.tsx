@@ -13,7 +13,9 @@ export function WirdStats() {
 		return null;
 	}
 
-	const sortedCountries = [...stats.countries].sort((a, b) => b.country_count - a.country_count);
+	const sortedCountries = stats.countries
+		.filter((c) => c.country)
+		.sort((a, b) => b.country_count - a.country_count);
 
 	return (
 		<div className="text-gray-500 px-6 lg:px-8 bg-[#fbf9f7] relative overflow-hidden">
@@ -46,28 +48,25 @@ export function WirdStats() {
 						<div className="flex gap-3 text-start p-4 w-full md:w-52">
 							<Globe className="h-10 text-rose-600" />
 							<div className="text-lg font-bold text-gray-600">
-								{t("wirdStats.contestsPerCountry")}
+								{t("wirdStats.membersPerCountry")}
 							</div>
 						</div>
-						{sortedCountries
-							.filter((c) => c.country)
-							.slice(0, 3)
-							.map((country) => {
-								const Flag = getCountryFlagElement(country.country, locale, 30);
-								return (
-									<StatCard
-										small
-										ghost
-										key={country.country}
-										title={getCountryName(country.country, locale)}
-										value={country.country_count}
-										icon={<Flag className="h-10" />}
-										classNames={{
-											root: "p-6 min-w-[50%] w-1/2 md:min-w-0 md:w-auto",
-										}}
-									/>
-								);
-							})}
+						{sortedCountries.slice(0, 3).map((country) => {
+							const Flag = getCountryFlagElement(country.country, locale, 30);
+							return (
+								<StatCard
+									small
+									ghost
+									key={country.country}
+									title={getCountryName(country.country, locale)}
+									value={country.country_count}
+									icon={<Flag className="h-10" />}
+									classNames={{
+										root: "p-6 min-w-[50%] w-1/2 md:min-w-0 md:w-auto",
+									}}
+								/>
+							);
+						})}
 						{sortedCountries.length > 3 && (
 							<StatCard
 								ghost
@@ -90,7 +89,7 @@ export function WirdStats() {
 									<span
 										// biome-ignore lint/security/noDangerouslySetInnerHtml: trusted i18n string
 										dangerouslySetInnerHTML={{
-											__html: t("wirdStats.contestsCount", {
+											__html: t("wirdStats.membersCount", {
 												count: sortedCountries
 													.slice(3)
 													.reduce((acc: number, c) => acc + c.country_count, 0),

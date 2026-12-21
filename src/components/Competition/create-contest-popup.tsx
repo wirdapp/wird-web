@@ -28,7 +28,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { ContestsService } from "../../services/contests/contests.service";
 import { changeCurrentContest } from "../../services/contests/utils";
 import { useDashboardData } from "../../util/routes-data";
-import { CountrySelect } from "../shared/country-select";
 
 interface CreateContestPopupProps {
 	visible: boolean;
@@ -39,7 +38,6 @@ interface FormErrors {
 	contest_id?: string;
 	name?: string;
 	description?: string;
-	country?: string;
 	[key: string]: string | undefined;
 }
 
@@ -56,7 +54,6 @@ export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible,
 			.min(6, t("contest-code-invalid-error")),
 		name: z.string().min(1, t("contest-name-required-error")),
 		description: z.string().optional(),
-		country: z.string().min(1, t("requiredField")),
 		start_date: z.string().min(1, t("requiredField")),
 		end_date: z.string().min(1, t("requiredField")),
 	});
@@ -69,7 +66,6 @@ export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible,
 			contest_id: "",
 			name: "",
 			description: "",
-			country: "",
 			start_date: "",
 			end_date: "",
 		},
@@ -87,7 +83,6 @@ export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible,
 				contest_id: values.contest_id,
 				name: values.name,
 				description: values.description,
-				country: values.country,
 				start_date: values.start_date,
 				end_date: values.end_date,
 			});
@@ -188,22 +183,6 @@ export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible,
 											/>
 										</FormControl>
 										<FormMessage>{errors.description}</FormMessage>
-									</FormItem>
-								)}
-							/>
-							<FormField
-								control={form.control}
-								name="country"
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>{t("country")}</FormLabel>
-										<CountrySelect
-											value={field.value}
-											onValueChange={field.onChange}
-											placeholder={t("country")}
-											disabled={!isEmailVerified || submitting}
-										/>
-										<FormMessage>{errors.country}</FormMessage>
 									</FormItem>
 								)}
 							/>
