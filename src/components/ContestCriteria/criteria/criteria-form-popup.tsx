@@ -1,4 +1,5 @@
 import { CheckIcon } from "@heroicons/react/24/outline";
+import { isAxiosError } from "axios";
 import React, { useEffect, useRef } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,14 @@ import { CriteriaAdvancedFields } from "./criteria-advanced-fields";
 import { CriteriaBasicFields } from "./criteria-basic-fields";
 import { CriteriaTypeFields } from "./criteria-type-fields";
 import { useContestCriteria } from "./use-contest-criteria";
+
+// DRF nests validation messages, e.g. {"options": [{}, {"points": ["..."]}]}
+const firstMessage = (data: unknown): string | undefined =>
+	typeof data === "string"
+		? data
+		: Object.values(data ?? {})
+				.map(firstMessage)
+				.find(Boolean);
 
 interface CriteriaFormPopupProps {
 	criterionId: UUID | null;
@@ -144,7 +153,10 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 			}
 			handleClose();
 		} catch (e) {
-			toast.error(t("criteria-operation-failed"));
+			// Show the server's validation message when there is one
+			const serverMessage =
+				isAxiosError(e) && e.response?.status === 400 ? firstMessage(e.response.data) : undefined;
+			toast.error(serverMessage ?? t("criteria-operation-failed"));
 			console.error(e);
 		} finally {
 			setSubmitting(false);

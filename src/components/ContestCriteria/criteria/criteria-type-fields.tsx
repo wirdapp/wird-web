@@ -179,9 +179,13 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 					<Label>
 						{t("options")} / {t("criteria-points")}:
 					</Label>
-					{selectedType === FieldTypes.MultipleChoices && !form.watch("partial_points") && (
-						<p className="text-sm text-muted-foreground">{t("options-all-or-nothing-hint")}</p>
-					)}
+					<p className="text-sm text-muted-foreground">
+						{t(
+							selectedType === FieldTypes.MultipleChoices && !form.watch("partial_points")
+								? "options-all-or-nothing-hint"
+								: "options-points-hint",
+						)}
+					</p>
 					<ol className="list-decimal list-inside space-y-4">
 						{options.map((option, index) => (
 							<li key={option.id} className="flex items-center gap-2">
@@ -220,6 +224,7 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 									variant="ghost"
 									size="sm"
 									onClick={() => removeOption(index)}
+									aria-label={t("delete")}
 									className="text-destructive hover:text-destructive"
 								>
 									<TrashIcon className="h-4 w-4" />

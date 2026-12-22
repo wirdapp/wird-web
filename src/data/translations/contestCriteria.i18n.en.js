@@ -108,7 +108,9 @@ const contestCriteriaI18nEn = {
 	"contest-started-warning": "Cannot delete sections and criteria after the contest starts",
 	"correct-option-required": "At least one option must give more than 0 points",
 	"options-all-or-nothing-hint":
-		"Options with more than 0 points are the correct ones. The member gets the criterion points only if every chosen option is correct.",
+		"Points only mark which options are correct (positive) and which are wrong (zero or negative), nothing is subtracted. The member gets the criterion points only by choosing all the correct options and no wrong one.",
+	"options-points-hint":
+		"Positive points mark a correct answer, zero or negative a wrong one. Negative points are subtracted from the member's score.",
 	"select-dates": "Select dates",
 };
 
