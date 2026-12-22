@@ -1,7 +1,6 @@
 import { PlusCircleIcon } from "@heroicons/react/20/solid";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
-import type { TFunction } from "i18next";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -28,6 +27,7 @@ import { Result } from "@/components/ui/result";
 import { Textarea } from "@/components/ui/textarea";
 import { ContestsService } from "../../services/contests/contests.service";
 import { changeCurrentContest } from "../../services/contests/utils";
+import { contestCodeSchema } from "../../util/contest-utils";
 import { useDashboardData } from "../../util/routes-data";
 
 interface CreateContestPopupProps {
@@ -41,9 +41,6 @@ interface FormErrors {
 	description?: string;
 	[key: string]: string | undefined;
 }
-
-export const contestCodeSchema = (t: TFunction) =>
-	z.string().min(1, t("contest-code-required-error")).min(6, t("contest-code-invalid-error"));
 
 export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible, onClose }) => {
 	const { currentUser } = useDashboardData();

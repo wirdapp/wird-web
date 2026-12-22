@@ -24,7 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ContestsService } from "../../services/contests/contests.service";
 import { changeCurrentContest } from "../../services/contests/utils";
-import { contestCodeSchema } from "./create-contest-popup";
+import { contestCodeSchema } from "../../util/contest-utils";
 
 interface DuplicateContestPopupProps {
 	contestId: string;
