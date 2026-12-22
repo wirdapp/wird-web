@@ -28,7 +28,6 @@ export const CriteriaBasicFields: React.FC = () => {
 			<FormField
 				control={form.control}
 				name="description"
-				rules={{ required: t("requiredField") }}
 				render={({ field }) => (
 					<FormItem>
 						<FormLabel>{t("criteria-description")}</FormLabel>
