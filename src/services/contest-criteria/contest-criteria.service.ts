@@ -43,6 +43,15 @@ class ContestCriteriaServiceClass extends BaseService {
 		return data;
 	}
 
+	async duplicateSection(params: { id: string; contestId?: string }): Promise<Section> {
+		const { id, contestId } = params;
+		const cid = this.getContestId(contestId);
+		const { data } = await this.axios.post<Section>(
+			`/admin_panel/${cid}/sections/${id}/duplicate/`,
+		);
+		return data;
+	}
+
 	async deleteSection(params: { id: string; contestId?: string }): Promise<void> {
 		const { id, contestId } = params;
 		const cid = this.getContestId(contestId);
@@ -96,6 +105,15 @@ class ContestCriteriaServiceClass extends BaseService {
 		const { data } = await this.axios.patch<Criterion>(
 			`/admin_panel/${cid}/criteria/${id}/`,
 			criterion,
+		);
+		return data;
+	}
+
+	async duplicateCriteria(params: { id: string; contestId?: string }): Promise<Criterion> {
+		const { id, contestId } = params;
+		const cid = this.getContestId(contestId);
+		const { data } = await this.axios.post<Criterion>(
+			`/admin_panel/${cid}/criteria/${id}/duplicate/`,
 		);
 		return data;
 	}

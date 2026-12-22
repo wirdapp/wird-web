@@ -91,6 +91,17 @@ export function useUpdateContest() {
 	});
 }
 
+export function useDuplicateContest() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (id: string) => ContestsService.duplicateContest(id),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: contestKeys.lists() });
+		},
+	});
+}
+
 export function useJoinContest() {
 	const queryClient = useQueryClient();
 
