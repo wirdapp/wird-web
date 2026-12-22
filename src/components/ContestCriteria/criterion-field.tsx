@@ -17,8 +17,8 @@ interface CriterionFieldProps {
 		upper_bound?: number;
 		checked_label?: string;
 		unchecked_label?: string;
-		options?: Array<{ id: string; label: string }>;
-		choices?: Array<{ id: string; label: string }>;
+		options?: Array<{ id: string; label: string; points?: number }>;
+		choices?: Array<{ id: string; label: string; points?: number }>;
 		points?: number;
 		visible?: boolean;
 	};
@@ -35,6 +35,13 @@ export const CriterionField: React.FC<CriterionFieldProps> = ({
 }) => {
 	const { t } = useTranslation();
 	const items = criterion.options ?? criterion.choices;
+	// Options of per option points criteria show what choosing them gives, legacy ones have no points
+	const optionPoints = (points?: number) =>
+		typeof points === "number" && (
+			<span className="ms-auto ps-2 text-xs text-muted-foreground whitespace-nowrap">
+				{t("points", { count: points })}
+			</span>
+		);
 
 	return (
 		<>
@@ -94,6 +101,7 @@ export const CriterionField: React.FC<CriterionFieldProps> = ({
 							<Label htmlFor={o.id} className="font-normal">
 								{o.label}
 							</Label>
+							{optionPoints(o.points)}
 						</div>
 					))}
 				</div>
@@ -110,6 +118,7 @@ export const CriterionField: React.FC<CriterionFieldProps> = ({
 							<Label htmlFor={o.id} className="font-normal">
 								{o.label}
 							</Label>
+							{optionPoints(o.points)}
 						</div>
 					))}
 				</RadioGroup>
