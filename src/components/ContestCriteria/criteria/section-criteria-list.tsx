@@ -85,8 +85,12 @@ function SortableCriterionItem({
 					</div>
 					<div className="flex items-center text-sm text-muted-foreground">
 						<span className="whitespace-nowrap">{t("points", { count: item.points })}</span>
-						<Separator orientation="vertical" className="mx-2 h-4" />
-						<span className="truncate">{item.description}</span>
+						{item.description && (
+							<>
+								<Separator orientation="vertical" className="mx-2 h-4" />
+								<span className="truncate">{item.description}</span>
+							</>
+						)}
 					</div>
 				</div>
 			</div>

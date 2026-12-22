@@ -119,9 +119,11 @@ export const ProposalCriterion: React.FC<ProposalCriterionProps> = ({ criterion 
 			<div className="flex flex-col gap-0.5 text-muted-foreground">
 				<CriterionDetail criterion={criterion} />
 			</div>
-			<p dir="auto" className="text-muted-foreground wrap-anywhere">
-				{criterion.description}
-			</p>
+			{criterion.description && (
+				<p dir="auto" className="text-muted-foreground wrap-anywhere">
+					{criterion.description}
+				</p>
+			)}
 		</li>
 	);
 };
