@@ -31,21 +31,21 @@ export function useAIMessages() {
 	});
 }
 
-/** Shows the translated message of the server when a request fails */
-function useErrorToast() {
+/** Turns a failed request into the translated message of the server */
+export function useErrorMessage() {
 	const { t } = useTranslation();
-	return (error: Error) => {
-		const detail = isAxiosError<{ detail?: string }>(error) && error.response?.data?.detail;
-		toast.error(detail || t("something-went-wrong"));
-	};
+	return (error: Error) =>
+		(isAxiosError<{ detail?: string }>(error) && error.response?.data?.detail) ||
+		t("something-went-wrong");
 }
 
 export function useSendAIMessage() {
 	const queryClient = useQueryClient();
+	const errorMessage = useErrorMessage();
 
 	return useMutation({
 		mutationFn: (message: string) => AIService.sendMessage(message),
-		onError: useErrorToast(),
+		onError: (error) => toast.error(errorMessage(error)),
 		// Returned so that the request stays pending until the new messages are shown
 		onSettled: () => queryClient.invalidateQueries({ queryKey: aiKeys.all }),
 	});
@@ -62,7 +62,6 @@ export function useResolveAIProposal(messageId: string) {
 			queryClient.invalidateQueries({ queryKey: contestCriteriaKeys.sectionsList(contestId) });
 			queryClient.invalidateQueries({ queryKey: contestCriteriaKeys.criteriaList(contestId) });
 		},
-		onError: useErrorToast(),
 		onSettled: () => queryClient.invalidateQueries({ queryKey: aiKeys.messages(contestId) }),
 	});
 }

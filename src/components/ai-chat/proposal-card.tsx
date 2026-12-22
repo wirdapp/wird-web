@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useResolveAIProposal } from "../../services/ai/queries";
+import { useErrorMessage, useResolveAIProposal } from "../../services/ai/queries";
 import { FieldTypesOptions } from "../../services/contest-criteria/consts";
 import type { AIProposal, AIProposalItem, AIProposalOption } from "../../types";
 
@@ -116,6 +116,7 @@ export const ProposalCard: React.FC<ProposalCardProps> = ({
 }) => {
 	const { t } = useTranslation();
 	const resolve = useResolveAIProposal(messageId);
+	const errorMessage = useErrorMessage();
 	const changesScoring = items.some(
 		(item) => item.action === "update" && SCORING_FIELDS.some((field) => field in item.criterion),
 	);
@@ -136,6 +137,11 @@ export const ProposalCard: React.FC<ProposalCardProps> = ({
 			</ul>
 			{changesScoring && (
 				<p className="text-sm text-muted-foreground">{t("ai-chat-proposal-edit-hint")}</p>
+			)}
+			{status === "pending" && resolve.error && (
+				<p role="alert" className="text-sm text-destructive">
+					{errorMessage(resolve.error)}
+				</p>
 			)}
 			{status === "pending" &&
 				(isLatestPending ? (

@@ -10,6 +10,11 @@ const components = Object.fromEntries(
 	]),
 ) as Components;
 
+// Code reads left-to-right in every language, and a long line scrolls inside its block
+components.pre = ({ node: _node, ...props }) => (
+	<pre dir="ltr" className="overflow-x-auto" {...props} />
+);
+
 // Raw HTML is not rendered (react-markdown's default). Links and images are dropped too: an address
 // made up by the model could leak data or lead elsewhere.
 export const MarkdownMessage: React.FC<{ content: string }> = ({ content }) => (

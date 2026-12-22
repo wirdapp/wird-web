@@ -16,6 +16,8 @@ import { MarkdownMessage } from "./markdown-message";
 import { ProposalCard } from "./proposal-card";
 import { UsageBadge } from "./usage-badge";
 
+const MAX_LENGTH = 2000;
+
 const EXAMPLES = ["leader", "criterion", "countries", "groups", "propose"];
 
 const USER_BUBBLE =
@@ -78,7 +80,9 @@ const ChatView: React.FC = () => {
 	const latestPendingId = [...messages].reverse().find((m) => m.proposal?.status === "pending")?.id;
 	const exhausted = !!usage?.enabled && usage.remaining <= 0;
 	const blocked = exhausted || usage?.enabled === false;
-	const canSend = !blocked && !send.isPending && draft.trim().length > 0;
+	// Too long a text is kept and counted, not cut: a `maxLength` would silently drop pasted text
+	const { length } = draft.trim();
+	const canSend = !blocked && !send.isPending && length > 0 && length <= MAX_LENGTH;
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll down when the thread changes
 	useEffect(() => {
@@ -191,7 +195,7 @@ const ChatView: React.FC = () => {
 							handleSend();
 						}
 					}}
-					maxLength={2000}
+					aria-invalid={length > MAX_LENGTH}
 					disabled={blocked}
 					rows={1}
 					dir="auto"
@@ -209,7 +213,18 @@ const ChatView: React.FC = () => {
 					<SendHorizontal className="rtl:-scale-x-100" aria-hidden="true" />
 				</Button>
 			</div>
-			<div className="self-end">
+			<div className="flex items-center justify-end gap-2">
+				{length > MAX_LENGTH * 0.9 && (
+					<bdi
+						dir="ltr"
+						className={cn(
+							"text-xs text-muted-foreground",
+							length > MAX_LENGTH && "font-medium text-destructive",
+						)}
+					>
+						{length} / {MAX_LENGTH}
+					</bdi>
+				)}
 				<UsageBadge />
 			</div>
 		</AnimatedPage>
