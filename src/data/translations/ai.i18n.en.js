@@ -56,6 +56,8 @@ const aiI18nEn = {
 	"ai-chat-proposal-detail-radio": "Choose one option",
 	"ai-chat-proposal-detail-multi": "Choose any options",
 	"ai-chat-proposal-detail-partial": "Partial points allowed",
+	"ai-chat-proposal-detail-radio-points": "Pick one option, you get its points",
+	"ai-chat-proposal-detail-multi-points": "Pick several options, their points are added up",
 	"ai-chat-proposal-correct": "Correct answer",
 	"ai-chat-proposal-apply_one": "Apply 1 criterion",
 	"ai-chat-proposal-apply_other": "Apply {{count}} criteria",

@@ -28,7 +28,10 @@ export type AIProposalStatus = "pending" | "applied" | "dismissed";
 export interface AIProposalOption {
 	id: UUID;
 	label: string;
+	/** `points > 0`. Proposals stored before per-option points only have this */
 	is_correct: boolean;
+	/** Points of this option (whole number, may be negative). Missing in legacy proposals */
+	points?: number;
 }
 
 interface AIProposalCriterionBase {
@@ -60,7 +63,8 @@ export interface AIProposalRadioCriterion extends AIProposalCriterionBase {
 export interface AIProposalMultiCheckboxCriterion extends AIProposalCriterionBase {
 	resourcetype: "MultiCheckboxCriterion";
 	options: AIProposalOption[];
-	partial_points: boolean;
+	/** Legacy: the server stores `false` now and ignores it */
+	partial_points?: boolean;
 }
 
 export interface AIProposalUserInputCriterion extends AIProposalCriterionBase {

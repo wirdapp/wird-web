@@ -54,6 +54,8 @@ const aiI18nAr = {
 	"ai-chat-proposal-detail-radio": "اختيار خيار واحد",
 	"ai-chat-proposal-detail-multi": "اختيار أكثر من خيار",
 	"ai-chat-proposal-detail-partial": "تُحتسب نقاط جزئية",
+	"ai-chat-proposal-detail-radio-points": "اختيار خيار واحد، ويحصل العضو على نقاطه",
+	"ai-chat-proposal-detail-multi-points": "اختيار أكثر من خيار، وتُجمع نقاطها",
 	"ai-chat-proposal-correct": "الإجابة الصحيحة",
 	"ai-chat-proposal-apply_zero": "تطبيق {{count}} معيار",
 	"ai-chat-proposal-apply_one": "تطبيق معيار واحد",
