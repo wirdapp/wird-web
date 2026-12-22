@@ -91,6 +91,7 @@ const contestCriteriaI18nEn = {
 	no: "No",
 	points_one: "{{count}} Point",
 	points_other: "{{count}} Points",
+	"points-penalty": "Penalty: {{points}}",
 	"criteria-visible": "Visible",
 	"criteria-active": "Active",
 	"criteria-deleted": "Criteria deleted",

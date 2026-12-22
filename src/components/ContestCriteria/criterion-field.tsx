@@ -37,7 +37,10 @@ export const CriterionField: React.FC<CriterionFieldProps> = ({
 	const items = criterion.options ?? criterion.choices;
 	const optionPoints = (points: number) => (
 		<span className="ms-auto ps-2 text-xs text-muted-foreground whitespace-nowrap">
-			{t("points", { count: points })}
+			{/* Arabic plural words drop the number, and with it the sign: a penalty is said in words */}
+			{points < 0
+				? t("points-penalty", { points: t("points", { count: -points }) })
+				: t("points", { count: points })}
 		</span>
 	);
 

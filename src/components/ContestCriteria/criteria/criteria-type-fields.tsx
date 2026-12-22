@@ -206,6 +206,7 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 											<FormControl>
 												<Input
 													type="number"
+													dir="ltr"
 													className="h-8"
 													aria-label={t("criteria-points")}
 													{...field}
