@@ -36,7 +36,7 @@ TabsTrigger.displayName = "TabsTrigger";
 
 const TabsContent = React.forwardRef<
 	HTMLDivElement,
-	React.ComponentPropsWithoutRef<"div"> & { value: unknown; keepMounted?: boolean }
+	React.ComponentPropsWithoutRef<"div"> & { value: unknown }
 >(({ className, ...props }, ref) => (
 	<TabsPrimitive.Panel
 		ref={ref}

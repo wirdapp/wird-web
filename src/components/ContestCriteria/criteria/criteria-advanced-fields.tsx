@@ -14,7 +14,7 @@ import {
 	ComboboxList,
 	ComboboxValue,
 } from "@/components/ui/combobox";
-import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { getContestDays } from "../../../util/contest-utils";
 import { createNormalizedFilter } from "../../../util/normalize-text";
 import { useDashboardData } from "../../../util/routes-data";
@@ -131,6 +131,7 @@ export const CriteriaAdvancedFields: React.FC = () => {
 								</ComboboxContent>
 							</Combobox>
 						</FormControl>
+						<FormMessage />
 					</FormItem>
 				)}
 			/>
@@ -184,6 +185,7 @@ export const CriteriaAdvancedFields: React.FC = () => {
 								</ComboboxContent>
 							</Combobox>
 						</FormControl>
+						<FormMessage />
 					</FormItem>
 				)}
 			/>
