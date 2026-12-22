@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type React from "react";
 import { useMemo, useState } from "react";
@@ -28,7 +27,7 @@ import { useInsights } from "../../services/insights/queries";
 import type { InsightsDateRange, InsightsMembersResponse } from "../../types";
 import { CountryLabel } from "../../util/countries";
 import { getFullName } from "../../util/user-utils";
-import { debounce } from "../../util/utils";
+import { debounce, formatDate } from "../../util/utils";
 import { InsightsStatus } from "./insights-status";
 import { MemberDetailSheet } from "./member-detail-sheet";
 
@@ -180,9 +179,7 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 										<TableCell>{member.active_days}</TableCell>
 										<TableCell className="whitespace-nowrap">
 											{member.last_submission_date
-												? dayjs(member.last_submission_date)
-														.locale(i18n.language)
-														.format("D MMM YYYY")
+												? formatDate(member.last_submission_date, i18n.language)
 												: "—"}
 										</TableCell>
 										<TableCell>

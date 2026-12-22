@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,6 +13,7 @@ import {
 	YAxis,
 } from "recharts";
 import { colors } from "../../styles";
+import { formatDate } from "../../util/utils";
 
 // Axes are mirrored by hand for RTL, so the SVG text direction must stay ltr.
 
@@ -24,8 +24,6 @@ export const DailyChart: React.FC<{
 }> = ({ data, series, height = 280 }) => {
 	const { i18n } = useTranslation();
 	const isRtl = i18n.dir() === "rtl";
-	const formatDate = (date: string, format: string) =>
-		dayjs(date).locale(i18n.language).format(format);
 
 	return (
 		<ResponsiveContainer width="100%" height={height}>
@@ -34,7 +32,7 @@ export const DailyChart: React.FC<{
 				<XAxis
 					dataKey="date"
 					reversed={isRtl}
-					tickFormatter={(date) => formatDate(date, "D MMM")}
+					tickFormatter={(date) => formatDate(date, i18n.language, "D MMM")}
 					minTickGap={24}
 					tick={{ fontSize: 12 }}
 				/>
@@ -46,7 +44,7 @@ export const DailyChart: React.FC<{
 				/>
 				<Tooltip
 					isAnimationActive={false}
-					labelFormatter={(date) => formatDate(date, "D MMM YYYY")}
+					labelFormatter={(date) => formatDate(date, i18n.language)}
 				/>
 				{series.length > 1 && <Legend />}
 				{series.map((s) => (

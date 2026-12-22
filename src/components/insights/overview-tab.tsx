@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +5,7 @@ import { Empty } from "@/components/ui/empty";
 import { useInsights } from "../../services/insights/queries";
 import { colors } from "../../styles";
 import type { InsightsDateRange, InsightsOverview } from "../../types";
+import { formatDate } from "../../util/utils";
 import { DailyChart } from "./charts";
 import { InsightsStatus } from "./insights-status";
 
@@ -27,14 +27,13 @@ export const OverviewTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =
 	if (members.total_participants === 0 && submissions.total === 0) {
 		return <Empty description={t("insights-empty")} className="py-20" />;
 	}
-	const formatDate = (date: string) => dayjs(date).locale(i18n.language).format("D MMM YYYY");
 
 	return (
 		<div className="flex flex-col gap-6">
 			<p className="text-sm text-muted-foreground">
 				{t("insights-range-note", {
-					start: formatDate(data.range.start_date),
-					end: formatDate(data.range.end_date),
+					start: formatDate(data.range.start_date, i18n.language),
+					end: formatDate(data.range.end_date, i18n.language),
 				})}
 			</p>
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

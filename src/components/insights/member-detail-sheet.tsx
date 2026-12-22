@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -25,6 +24,7 @@ import { colors } from "../../styles";
 import type { InsightsDateRange, InsightsMemberDetail } from "../../types";
 import { CountryLabel } from "../../util/countries";
 import { getFullName } from "../../util/user-utils";
+import { formatDate } from "../../util/utils";
 import { DailyChart } from "./charts";
 import { InsightsStatus } from "./insights-status";
 
@@ -54,7 +54,7 @@ export const MemberDetailSheet: React.FC<MemberDetailSheetProps> = ({
 				[
 					"insights-col-last-submission",
 					member.last_submission_date
-						? dayjs(member.last_submission_date).locale(i18n.language).format("D MMM YYYY")
+						? formatDate(member.last_submission_date, i18n.language)
 						: "—",
 				],
 				["country", <CountryLabel key="country" code={member.country} />],
