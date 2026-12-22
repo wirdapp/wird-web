@@ -26,12 +26,12 @@ export type AIMessageRole = "user" | "assistant";
 export type AIProposalStatus = "pending" | "applied" | "dismissed";
 
 export interface AIProposalOption {
-	id: UUID;
+	id: string;
 	label: string;
-	/** `points > 0`. Proposals stored before per-option points only have this */
+	/** `points > 0` */
 	is_correct: boolean;
-	/** Points of this option (whole number, may be negative). Missing in legacy proposals */
-	points?: number;
+	/** Points of this option (whole number, may be negative) */
+	points: number;
 }
 
 interface AIProposalCriterionBase {
@@ -63,8 +63,8 @@ export interface AIProposalRadioCriterion extends AIProposalCriterionBase {
 export interface AIProposalMultiCheckboxCriterion extends AIProposalCriterionBase {
 	resourcetype: "MultiCheckboxCriterion";
 	options: AIProposalOption[];
-	/** Legacy: the server stores `false` now and ignores it */
-	partial_points?: boolean;
+	/** True: the chosen options are summed. False: all or nothing */
+	partial_points: boolean;
 }
 
 export interface AIProposalUserInputCriterion extends AIProposalCriterionBase {
@@ -107,6 +107,7 @@ interface AIProposalCriterionFields {
 	checked_label: string;
 	unchecked_label: string;
 	allow_multiline: boolean;
+	partial_points: boolean;
 	/** The FULL new list, the ids of the options that stay are kept */
 	options: AIProposalOption[];
 }

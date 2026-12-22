@@ -21,6 +21,7 @@ const CHANGE_FIELDS: { key: ChangeKey; label: string }[] = [
 	{ key: "label", label: "ai-chat-proposal-field-label" },
 	{ key: "description", label: "ai-chat-proposal-field-description" },
 	{ key: "points", label: "ai-chat-proposal-field-points" },
+	{ key: "partial_points", label: "partial-points" },
 	{ key: "lower_bound", label: "ai-chat-proposal-field-lower-bound" },
 	{ key: "upper_bound", label: "ai-chat-proposal-field-upper-bound" },
 	{ key: "checked_label", label: "ai-chat-proposal-field-checked" },
@@ -38,6 +39,7 @@ function useFormatValue(): (key: ChangeKey, value: unknown) => string {
 
 	return (key, value) => {
 		switch (key) {
+			case "partial_points":
 			case "visible":
 			case "active":
 				return value ? t("yes") : t("no");
@@ -104,12 +106,10 @@ const OptionRow: React.FC<{
 }> = ({ option, before, removed }) => {
 	const { t } = useTranslation();
 	const isNew = !removed && !before;
-	const pointsChanged =
-		!!before && !removed && typeof option.points === "number" && option.points !== before.points;
+	const pointsChanged = !!before && !removed && option.points !== before.points;
 	const labelChanged = !!before && !removed && option.label !== before.label;
-	const points = typeof option.points === "number" ? formatOptionPoints(option.points) : null;
-	const beforePoints =
-		before && typeof before.points === "number" ? formatOptionPoints(before.points) : null;
+	const points = formatOptionPoints(option.points);
+	const beforePoints = before ? formatOptionPoints(before.points) : null;
 
 	return (
 		<li className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere">
@@ -189,6 +189,7 @@ const OptionChanges: React.FC<{ before: AIProposalOption[]; after: AIProposalOpt
 const affectsScoring = (changes: AIProposalCriterionChanges): boolean =>
 	changes.points !== undefined ||
 	changes.options !== undefined ||
+	changes.partial_points !== undefined ||
 	changes.lower_bound !== undefined ||
 	changes.upper_bound !== undefined;
 
