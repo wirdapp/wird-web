@@ -12,16 +12,11 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldTypes } from "../../../services/contest-criteria/consts";
+import type { CriterionOption } from "../../../types";
 import { CriteriaTypeSelect } from "./criteria-type-select";
 
 interface CriteriaTypeFieldsProps {
 	isEdit: boolean;
-}
-
-interface CriterionOption {
-	id: string;
-	label: string;
-	points: number;
 }
 
 export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }) => {

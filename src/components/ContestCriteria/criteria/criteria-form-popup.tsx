@@ -16,7 +16,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { FieldTypes } from "../../../services/contest-criteria/consts";
-import type { Section, UUID } from "../../../types";
+import type { CriterionOption, Section, UUID } from "../../../types";
 import { CriteriaAdvancedFields } from "./criteria-advanced-fields";
 import { CriteriaBasicFields } from "./criteria-basic-fields";
 import { CriteriaTypeFields } from "./criteria-type-fields";
@@ -36,12 +36,6 @@ interface CriteriaFormPopupProps {
 	open: boolean;
 	onClose: () => void;
 	index: number;
-}
-
-interface CriterionOption {
-	id: string;
-	label: string;
-	points: number;
 }
 
 interface CriterionFormValues {

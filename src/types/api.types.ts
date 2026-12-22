@@ -31,6 +31,13 @@ export enum ContestStatus {
 /** Device type for push notifications */
 export type DeviceType = "ios" | "android";
 
+/** An option of a multiple choice or radio criterion */
+export interface CriterionOption {
+	id: string;
+	label: string;
+	points: number;
+}
+
 /** Criterion resource type discriminator */
 export type CriterionResourceType =
 	| "numbercriterion"
