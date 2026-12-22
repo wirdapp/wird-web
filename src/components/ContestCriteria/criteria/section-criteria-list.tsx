@@ -16,7 +16,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { TrashIcon } from "@heroicons/react/20/solid";
-import { EyeSlashIcon, PencilSquareIcon, PlusIcon } from "@heroicons/react/24/outline";
+import {
+	DocumentDuplicateIcon,
+	EyeSlashIcon,
+	PencilSquareIcon,
+	PlusIcon,
+} from "@heroicons/react/24/outline";
 import { Bars2Icon } from "@heroicons/react/24/solid";
 import { isAxiosError } from "axios";
 import type React from "react";
@@ -26,6 +31,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { FieldTypes, FieldTypesIcons } from "../../../services/contest-criteria/consts";
@@ -40,13 +46,16 @@ interface SectionCriteriaListProps {
 function SortableCriterionItem({
 	item,
 	onEdit,
+	onDuplicate,
 	onDelete,
 }: {
 	item: Criterion;
 	onEdit: () => void;
+	onDuplicate: () => Promise<void>;
 	onDelete: () => void;
 }) {
 	const { t } = useTranslation();
+	const [duplicating, setDuplicating] = useState(false);
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: item.id,
 	});
@@ -56,6 +65,15 @@ function SortableCriterionItem({
 		opacity: isDragging ? 0.5 : 1,
 	};
 	const Icon = FieldTypesIcons[item.resourcetype] ?? FieldTypesIcons[FieldTypes.Text];
+
+	const handleDuplicate = async (): Promise<void> => {
+		setDuplicating(true);
+		try {
+			await onDuplicate();
+		} finally {
+			setDuplicating(false);
+		}
+	};
 
 	return (
 		<div
@@ -96,6 +114,21 @@ function SortableCriterionItem({
 				</Button>
 				<Button variant="ghost" size="icon" className="h-8 w-8" onClick={onEdit}>
 					<PencilSquareIcon className="h-4 w-4" />
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					className="h-8 w-8"
+					title={t("duplicate-criteria")}
+					aria-label={t("duplicate-criteria")}
+					onClick={handleDuplicate}
+					disabled={duplicating}
+				>
+					{duplicating ? (
+						<Spinner size="sm" className="text-current" />
+					) : (
+						<DocumentDuplicateIcon className="h-4 w-4" />
+					)}
 				</Button>
 				<ConfirmDialog
 					trigger={
@@ -149,6 +182,17 @@ export const SectionCriteriaList: React.FC<SectionCriteriaListProps> = ({ sectio
 		}
 	};
 
+	const handleDuplicate = async (id: UUID): Promise<void> => {
+		try {
+			await actions.duplicate(id);
+			toast.success(t("criteria-duplicated"));
+		} catch (e: unknown) {
+			console.error(e);
+			const detail = isAxiosError(e) ? e.response?.data?.detail : undefined;
+			toast.error(detail ?? t("criteria-duplicate-failed"));
+		}
+	};
+
 	const onDragEnd = async (event: DragEndEvent): Promise<void> => {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
@@ -176,6 +220,7 @@ export const SectionCriteriaList: React.FC<SectionCriteriaListProps> = ({ sectio
 									setActiveCriterion(item.id);
 									setAddCriteriaVisible(true);
 								}}
+								onDuplicate={() => handleDuplicate(item.id)}
 								onDelete={() => handleDelete(item.id)}
 							/>
 						))}

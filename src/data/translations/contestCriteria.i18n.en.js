@@ -108,6 +108,12 @@ const contestCriteriaI18nEn = {
 	option: "Option",
 	"contest-started-warning": "Cannot delete sections and criteria after the contest starts",
 	"correct-option-required": "At least one correct option is required",
+	"duplicate-criteria": "Duplicate criteria",
+	"criteria-duplicated": "Criteria duplicated",
+	"criteria-duplicate-failed": "Failed to duplicate criteria",
+	"duplicate-section": "Duplicate section",
+	"section-duplicated": "Section duplicated",
+	"section-duplicate-failed": "Failed to duplicate the section",
 	"select-dates": "Select dates",
 };
 

@@ -3,6 +3,7 @@ import { ContestCriteriaService } from "../../../services/contest-criteria/conte
 import {
 	useAddCriteria,
 	useDeleteCriteria,
+	useDuplicateCriteria,
 	useUpdateCriteria,
 	useUpdateCriteriaOrder,
 } from "../../../services/contest-criteria/queries";
@@ -21,6 +22,7 @@ interface UseContestCriteriaReturn {
 		add: (criterion: CriterionCreateData) => Promise<void>;
 		update: (id: string, criterion: CriterionUpdateData) => Promise<void>;
 		remove: (id: string) => Promise<void>;
+		duplicate: (id: string) => Promise<void>;
 		updateOrder: (newCriteriaItems: Criterion[]) => Promise<Criterion[]>;
 	};
 }
@@ -32,6 +34,7 @@ export function useContestCriteria({
 	const addCriteriaMutation = useAddCriteria();
 	const updateCriteriaMutation = useUpdateCriteria();
 	const deleteCriteriaMutation = useDeleteCriteria();
+	const duplicateCriteriaMutation = useDuplicateCriteria();
 	const updateCriteriaOrderMutation = useUpdateCriteriaOrder();
 
 	const getById = useCallback(async (id: string): Promise<Criterion> => {
@@ -57,6 +60,13 @@ export function useContestCriteria({
 			await deleteCriteriaMutation.mutateAsync(id);
 		},
 		[deleteCriteriaMutation],
+	);
+
+	const duplicate = useCallback(
+		async (id: string): Promise<void> => {
+			await duplicateCriteriaMutation.mutateAsync(id);
+		},
+		[duplicateCriteriaMutation],
 	);
 
 	const updateOrder = useCallback(
@@ -88,9 +98,10 @@ export function useContestCriteria({
 			add,
 			update,
 			remove,
+			duplicate,
 			updateOrder,
 		}),
-		[getById, add, update, remove, updateOrder],
+		[getById, add, update, remove, duplicate, updateOrder],
 	);
 
 	return {
