@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "luci
 import type React from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
@@ -43,7 +44,16 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 	const [search, setSearch] = useState("");
 	const [ordering, setOrdering] = useState<InsightsMembersOrdering>("-total_points");
 	const [group, setGroup] = useState(ALL_GROUPS);
-	const [selectedId, setSelectedId] = useState<string>();
+	// The open member sheet lives in the URL (?member=<id>) so other pages can link straight to it.
+	const [searchParams, setSearchParams] = useSearchParams();
+	const selectedId = searchParams.get("member") ?? undefined;
+	const setSelectedId = (id: string | undefined) =>
+		setSearchParams((prev) => {
+			const params = new URLSearchParams(prev);
+			if (id) params.set("member", id);
+			else params.delete("member");
+			return params;
+		});
 
 	// The page belongs to one set of filters: changing the dates, search, sort or group starts
 	// again from page 1.

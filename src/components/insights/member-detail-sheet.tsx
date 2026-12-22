@@ -1,6 +1,8 @@
 import type React from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
 	Sheet,
 	SheetContent,
@@ -16,6 +18,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { useInsightsMember } from "../../services/insights/queries";
 import { colors } from "../../styles";
 import type { InsightsDateRange } from "../../types";
@@ -109,6 +112,12 @@ export const MemberDetailSheet: React.FC<MemberDetailSheetProps> = ({
 										))
 									)}
 								</div>
+								<Link
+									to={`/dashboard/results/members?userId=${data.member.id}`}
+									className={cn(buttonVariants({ variant: "outline" }), "self-start")}
+								>
+									{t("insights-edit-daily-points")}
+								</Link>
 								<div className="flex flex-col gap-2">
 									<h3 className="font-semibold">{t("insights-daily-points")}</h3>
 									<DailyChart

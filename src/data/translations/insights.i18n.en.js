@@ -61,6 +61,7 @@ const insightsI18nEn = {
 	"insights-member-details": "Member details",
 	"insights-per-criterion": "Points per criterion",
 	"insights-daily-points": "Points per day",
+	"insights-edit-daily-points": "Edit daily points",
 	"insights-col-criterion": "Criterion",
 	"insights-col-max-points": "Max points",
 	"insights-no-groups": "No groups",
