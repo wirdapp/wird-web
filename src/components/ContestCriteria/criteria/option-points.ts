@@ -6,7 +6,7 @@ import type { CriterionOption } from "../../../types";
 // Limits the backend validates on write
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 12;
-export const MAX_OPTION_LABEL_LENGTH = 100;
+export const MAX_OPTION_LABEL_LENGTH = 500; // production has existing labels up to 284 characters
 export const MAX_OPTION_POINTS = 1000;
 
 /** Radio and multiple choices criteria are scored per option */
