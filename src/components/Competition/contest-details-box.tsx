@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useDuplicateContest } from "../../services/contests/queries";
 import { changeCurrentContest } from "../../services/contests/utils";
-import { isAtLeastSuperAdmin } from "../../util/roles";
+import { isAtLeastSuperAdmin, isOwner } from "../../util/roles";
 import { useDashboardData } from "../../util/routes-data";
 import { UsageBadge } from "../ai-chat/usage-badge";
 import { ContestBadge } from "./contest-badge";
@@ -93,8 +93,8 @@ export const ContestDetailsBox: React.FC = () => {
 					</div>
 				)}
 
-				{/* Copies only the sections and criteria, not members, results or other details */}
-				{isAtLeastSuperAdmin(currentUser?.role) && (
+				{/* Only the contest owner may copy the contest (sections and criteria only, no members or results) */}
+				{isOwner(currentUser?.role) && (
 					<Button
 						variant="outline"
 						size="sm"
