@@ -105,12 +105,14 @@ const contestCriteriaI18nEn = {
 	"delete-section-confirm-description": "All criteria recorded in this section will be deleted",
 	"section-delete-failed": "Failed to delete the section",
 	"criteria-type-change-warning": "Criteria type cannot be changed after creation",
-	"partial-points": "Partial points",
+	"partial-points": "Score each option separately",
+	"partial-points-description":
+		"On: every option the member selects adds or subtracts its own points. Off: the member earns the full points only by selecting all the correct options and no others.",
 	option: "Option",
 	"contest-started-warning": "Cannot delete sections and criteria after the contest starts",
 	"correct-option-required": "At least one option must give more than 0 points",
 	"options-all-or-nothing-hint":
-		"Points only mark which options are correct (positive) and which are wrong (zero or negative), nothing is subtracted. The member gets the criterion points only by choosing all the correct options and no wrong one.",
+		"Positive points mark a correct option, zero or negative a wrong one. The values only tell them apart here; no option adds or subtracts points by itself.",
 	"options-points-hint":
 		"Positive points mark a correct answer, zero or negative a wrong one. Negative points are subtracted from the member's score.",
 	"select-dates": "Select dates",

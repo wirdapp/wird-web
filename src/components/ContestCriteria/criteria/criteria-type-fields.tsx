@@ -6,7 +6,14 @@ import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+	FormControl,
+	FormDescription,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldTypes } from "../../../services/contest-criteria/consts";
@@ -132,11 +139,14 @@ export const CriteriaTypeFields: React.FC = () => {
 					control={form.control}
 					name="partial_points"
 					render={({ field }) => (
-						<FormItem className="flex items-center gap-2 space-y-0">
-							<FormControl>
-								<Checkbox checked={!!field.value} onCheckedChange={field.onChange} />
-							</FormControl>
-							<FormLabel className="font-normal">{t("partial-points")}</FormLabel>
+						<FormItem className="space-y-1">
+							<div className="flex items-center gap-2">
+								<FormControl>
+									<Checkbox checked={!!field.value} onCheckedChange={field.onChange} />
+								</FormControl>
+								<FormLabel className="font-normal">{t("partial-points")}</FormLabel>
+							</div>
+							<FormDescription>{t("partial-points-description")}</FormDescription>
 						</FormItem>
 					)}
 				/>
