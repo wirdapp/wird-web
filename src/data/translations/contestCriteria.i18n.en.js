@@ -103,7 +103,6 @@ const contestCriteriaI18nEn = {
 	"delete-section-confirm-description": "All criteria recorded in this section will be deleted",
 	"section-delete-failed": "Failed to delete the section",
 	"criteria-type-change-warning": "Criteria type cannot be changed after creation",
-	"partial-points": "Partial points",
 	option: "Option",
 	"contest-started-warning": "Cannot delete sections and criteria after the contest starts",
 	"options-points-help-radio": "The member picks one option and gets its points.",

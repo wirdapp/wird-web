@@ -104,7 +104,6 @@ const contestCriteriaI18nAr = {
 	"delete-section-confirm-description": "سيتم حذف جميع المعايير المسجلة في هذا القسم",
 	"section-delete-failed": "فشل حذف القسم",
 	"criteria-type-change-warning": "لا يمكن تغيير نوع المعيار بعد إنشائه",
-	"partial-points": "النقاط جزئية",
 	option: "خيار",
 	"contest-started-warning": "لا يمكن حذف الأقسام والمعايير بعد بدء المسابقة",
 	"options-points-help-radio": "يختار العضو خياراً واحداً ويحصل على نقاطه.",

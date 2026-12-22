@@ -1,4 +1,5 @@
 import { CheckIcon } from "@heroicons/react/24/outline";
+import { isAxiosError } from "axios";
 import React, { useEffect, useRef } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -166,7 +167,14 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 			}
 			handleClose();
 		} catch (e) {
-			toast.error(t("criteria-operation-failed"));
+			// Show the server's validation message (e.g. {"options": ["..."]}) when there is one
+			const serverMessage =
+				isAxiosError(e) && e.response?.status === 400
+					? Object.values(e.response.data ?? {})
+							.flat()
+							.find((message) => typeof message === "string")
+					: undefined;
+			toast.error(serverMessage ?? t("criteria-operation-failed"));
 			console.error(e);
 		} finally {
 			setSubmitting(false);
