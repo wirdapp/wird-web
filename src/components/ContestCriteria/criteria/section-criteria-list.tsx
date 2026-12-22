@@ -118,6 +118,7 @@ function SortableCriterionItem({
 					size="icon"
 					className="h-8 w-8"
 					title={t("duplicate-criteria")}
+					aria-label={t("duplicate-criteria")}
 					onClick={handleDuplicate}
 					disabled={duplicate.isPending}
 				>

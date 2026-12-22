@@ -166,6 +166,7 @@ export const SectionListItem: React.FC<SectionListItemProps> = ({ section }) => 
 									size="icon"
 									className="h-8 w-8"
 									title={t("duplicate-section")}
+									aria-label={t("duplicate-section")}
 									onClick={onDuplicate}
 									disabled={duplicate.isPending}
 								>
