@@ -1,8 +1,18 @@
-import { ClipboardDocumentIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
+import {
+	ClipboardDocumentIcon,
+	DocumentDuplicateIcon,
+	Squares2X2Icon,
+} from "@heroicons/react/24/outline";
+import { isAxiosError } from "axios";
 import dayjs from "dayjs";
 import type React from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { useDuplicateContest } from "../../services/contests/queries";
+import { changeCurrentContest } from "../../services/contests/utils";
 import { isAtLeastSuperAdmin } from "../../util/roles";
 import { useDashboardData } from "../../util/routes-data";
 import { UsageBadge } from "../ai-chat/usage-badge";
@@ -11,6 +21,8 @@ import { ContestBadge } from "./contest-badge";
 export const ContestDetailsBox: React.FC = () => {
 	const { currentContest, currentUser } = useDashboardData();
 	const { t, i18n } = useTranslation();
+	const [duplicating, setDuplicating] = useState(false);
+	const duplicateContest = useDuplicateContest();
 
 	if (!currentContest) {
 		return null;
@@ -19,6 +31,27 @@ export const ContestDetailsBox: React.FC = () => {
 	const handleCopyCode = () => {
 		navigator.clipboard.writeText(currentContest.contest_id);
 		toast.success(t("copied"));
+	};
+
+	const handleDuplicate = async () => {
+		if (!currentUser?.email_verified) {
+			toast.error(t("emailNotVerified"));
+			return;
+		}
+		setDuplicating(true);
+		try {
+			const result = await duplicateContest.mutateAsync(currentContest.id);
+			toast.success(t("contest-duplicated"));
+			// Same as creating a contest: make it the current one and reload the app.
+			// The short delay lets the success toast be seen before the reload.
+			changeCurrentContest(result.id);
+			setTimeout(() => window.location.reload(), 1000);
+		} catch (e: unknown) {
+			console.error(e);
+			const detail = isAxiosError(e) ? e.response?.data?.detail : undefined;
+			toast.error(detail ?? t("contest-duplicate-failed"));
+			setDuplicating(false);
+		}
 	};
 
 	return (
@@ -62,6 +95,18 @@ export const ContestDetailsBox: React.FC = () => {
 					<div className="flex flex-wrap items-center gap-2 text-grey-dark">
 						{t("ai-chat-title")}: <UsageBadge linkTo="/dashboard/ai" />
 					</div>
+				)}
+
+				{/* Copies only the sections and criteria, not members, results or other details */}
+				{isAtLeastSuperAdmin(currentUser?.role) && (
+					<Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating}>
+						{duplicating ? (
+							<Spinner size="sm" className="text-current" />
+						) : (
+							<DocumentDuplicateIcon />
+						)}
+						{t("duplicate-contest")}
+					</Button>
 				)}
 			</div>
 		</div>
