@@ -1,6 +1,7 @@
 import { PlusCircleIcon } from "@heroicons/react/20/solid";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
+import type { TFunction } from "i18next";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -41,6 +42,9 @@ interface FormErrors {
 	[key: string]: string | undefined;
 }
 
+export const contestCodeSchema = (t: TFunction) =>
+	z.string().min(1, t("contest-code-required-error")).min(6, t("contest-code-invalid-error"));
+
 export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible, onClose }) => {
 	const { currentUser } = useDashboardData();
 	const { t } = useTranslation();
@@ -48,10 +52,7 @@ export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible,
 	const [submitting, setSubmitting] = React.useState<boolean>(false);
 
 	const formSchema = z.object({
-		contest_id: z
-			.string()
-			.min(1, t("contest-code-required-error"))
-			.min(6, t("contest-code-invalid-error")),
+		contest_id: contestCodeSchema(t),
 		name: z.string().min(1, t("contest-name-required-error")),
 		description: z.string().optional(),
 		start_date: z.string().min(1, t("requiredField")),

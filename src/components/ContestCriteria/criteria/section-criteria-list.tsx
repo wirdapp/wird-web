@@ -31,10 +31,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { FieldTypes, FieldTypesIcons } from "../../../services/contest-criteria/consts";
+import { useDuplicateCriteria } from "../../../services/contest-criteria/queries";
 import type { Criterion, Section, UUID } from "../../../types";
 import { CriteriaFormPopup } from "./criteria-form-popup";
 import { useContestCriteria } from "./use-contest-criteria";
@@ -46,16 +46,14 @@ interface SectionCriteriaListProps {
 function SortableCriterionItem({
 	item,
 	onEdit,
-	onDuplicate,
 	onDelete,
 }: {
 	item: Criterion;
 	onEdit: () => void;
-	onDuplicate: () => Promise<void>;
 	onDelete: () => void;
 }) {
 	const { t } = useTranslation();
-	const [duplicating, setDuplicating] = useState(false);
+	const duplicate = useDuplicateCriteria();
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: item.id,
 	});
@@ -66,14 +64,14 @@ function SortableCriterionItem({
 	};
 	const Icon = FieldTypesIcons[item.resourcetype] ?? FieldTypesIcons[FieldTypes.Text];
 
-	const handleDuplicate = async (): Promise<void> => {
-		setDuplicating(true);
-		try {
-			await onDuplicate();
-		} finally {
-			setDuplicating(false);
-		}
-	};
+	const handleDuplicate = () =>
+		duplicate.mutate(item.id, {
+			onSuccess: () => toast.success(t("criteria-duplicated")),
+			onError: (e) =>
+				toast.error(
+					(isAxiosError(e) && e.response?.data?.detail) || t("criteria-duplicate-failed"),
+				),
+		});
 
 	return (
 		<div
@@ -120,15 +118,10 @@ function SortableCriterionItem({
 					size="icon"
 					className="h-8 w-8"
 					title={t("duplicate-criteria")}
-					aria-label={t("duplicate-criteria")}
 					onClick={handleDuplicate}
-					disabled={duplicating}
+					disabled={duplicate.isPending}
 				>
-					{duplicating ? (
-						<Spinner size="sm" className="text-current" />
-					) : (
-						<DocumentDuplicateIcon className="h-4 w-4" />
-					)}
+					<DocumentDuplicateIcon className="h-4 w-4" />
 				</Button>
 				<ConfirmDialog
 					trigger={
@@ -182,17 +175,6 @@ export const SectionCriteriaList: React.FC<SectionCriteriaListProps> = ({ sectio
 		}
 	};
 
-	const handleDuplicate = async (id: UUID): Promise<void> => {
-		try {
-			await actions.duplicate(id);
-			toast.success(t("criteria-duplicated"));
-		} catch (e: unknown) {
-			console.error(e);
-			const detail = isAxiosError(e) ? e.response?.data?.detail : undefined;
-			toast.error(detail ?? t("criteria-duplicate-failed"));
-		}
-	};
-
 	const onDragEnd = async (event: DragEndEvent): Promise<void> => {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
@@ -220,7 +202,6 @@ export const SectionCriteriaList: React.FC<SectionCriteriaListProps> = ({ sectio
 									setActiveCriterion(item.id);
 									setAddCriteriaVisible(true);
 								}}
-								onDuplicate={() => handleDuplicate(item.id)}
 								onDelete={() => handleDelete(item.id)}
 							/>
 						))}

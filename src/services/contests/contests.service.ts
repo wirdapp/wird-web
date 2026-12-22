@@ -20,8 +20,10 @@ class ContestsServiceClass extends BaseService {
 		return data;
 	}
 
-	async duplicateContest(id: string): Promise<ContestRaw> {
-		const { data } = await this.axios.post<ContestRaw>(`/admin_panel/${id}/duplicate/`);
+	async duplicateContest(id: string, code: string): Promise<ContestRaw> {
+		const { data } = await this.axios.post<ContestRaw>(`/admin_panel/${id}/duplicate/`, {
+			contest_id: code,
+		});
 		return data;
 	}
 

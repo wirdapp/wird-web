@@ -79,7 +79,6 @@ const contestInformationI18nEn = {
 	"code-error": "Invalid code",
 	days: "Days",
 	"duplicate-contest": "Duplicate contest",
-	"contest-duplicated": "Contest duplicated",
 	"contest-duplicate-failed": "Failed to duplicate the contest",
 };
 

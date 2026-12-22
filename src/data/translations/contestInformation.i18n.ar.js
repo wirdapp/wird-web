@@ -78,7 +78,6 @@ const contestInformationI18nAr = {
 	"code-error": "كود غير صالح",
 	days: "أيام",
 	"duplicate-contest": "تكرار المسابقة",
-	"contest-duplicated": "تم تكرار المسابقة بنجاح",
 	"contest-duplicate-failed": "فشل تكرار المسابقة",
 };
 

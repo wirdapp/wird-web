@@ -1,7 +1,6 @@
 import {
 	useAddSection,
 	useDeleteSection,
-	useDuplicateSection,
 	useUpdateSection,
 	useUpdateSectionsOrder,
 } from "../../../services/contest-criteria/queries";
@@ -15,7 +14,6 @@ interface UseContestSectionsReturn {
 		add: (section: SectionCreateData) => Promise<void>;
 		update: (id: string, section: SectionUpdateData) => Promise<void>;
 		remove: (id: string) => Promise<void>;
-		duplicate: (id: string) => Promise<void>;
 		updateSectionsOrder: (newSections: Section[]) => Promise<Section[]>;
 	};
 }
@@ -25,7 +23,6 @@ export function useContestSections(): UseContestSectionsReturn {
 	const addSectionMutation = useAddSection();
 	const updateSectionMutation = useUpdateSection();
 	const deleteSectionMutation = useDeleteSection();
-	const duplicateSectionMutation = useDuplicateSection();
 	const updateSectionsOrderMutation = useUpdateSectionsOrder();
 
 	const add = async (section: SectionCreateData): Promise<void> => {
@@ -38,10 +35,6 @@ export function useContestSections(): UseContestSectionsReturn {
 
 	const remove = async (id: string): Promise<void> => {
 		await deleteSectionMutation.mutateAsync(id);
-	};
-
-	const duplicate = async (id: string): Promise<void> => {
-		await duplicateSectionMutation.mutateAsync(id);
 	};
 
 	const updateSectionsOrder = async (newSections: Section[]): Promise<Section[]> => {
@@ -59,7 +52,6 @@ export function useContestSections(): UseContestSectionsReturn {
 			add,
 			update,
 			remove,
-			duplicate,
 			updateSectionsOrder,
 		},
 	};
