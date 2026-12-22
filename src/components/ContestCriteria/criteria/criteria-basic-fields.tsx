@@ -3,16 +3,17 @@ import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { CriterionOption } from "../../../types";
-import { getMaxPoints, hasOptions } from "./option-points";
+import { FieldTypes } from "../../../services/contest-criteria/consts";
 
 export const CriteriaBasicFields: React.FC = () => {
 	const { t } = useTranslation();
 	const form = useFormContext();
-	const resourcetype: string | undefined = form.watch("resourcetype");
-	const options: CriterionOption[] | undefined = form.watch("options");
+	const type = form.watch("resourcetype");
+	// The server computes the points of these from their options
+	const pointsFromOptions =
+		type === FieldTypes.Radio ||
+		(type === FieldTypes.MultipleChoices && form.watch("partial_points"));
 
 	return (
 		<div className="space-y-4">
@@ -44,16 +45,7 @@ export const CriteriaBasicFields: React.FC = () => {
 					</FormItem>
 				)}
 			/>
-			{hasOptions(resourcetype) ? (
-				<div className="space-y-2">
-					<Label>{t("criteria-points")}</Label>
-					<p className="text-sm text-muted-foreground">
-						{t("criteria-points-from-options", {
-							points: t("points", { count: getMaxPoints(resourcetype as string, options ?? []) }),
-						})}
-					</p>
-				</div>
-			) : (
+			{!pointsFromOptions && (
 				<FormField
 					control={form.control}
 					name="points"

@@ -377,18 +377,6 @@ export interface CheckboxCriterion extends BaseCriterion {
 	unchecked_label: string;
 }
 
-/**
- * Option of a Radio / MultiCheckbox criterion as the admin API stores it (`options`).
- * `points` is set when the criterion scores per option (radio: the chosen option's points,
- * multi: the sum of the chosen options' points); legacy criteria have no `points`.
- */
-export interface CriterionOption {
-	id: UUID;
-	label: string;
-	is_correct: boolean;
-	points?: number;
-}
-
 /** Radio criterion choice option */
 export interface RadioChoice {
 	id: UUID;
@@ -401,7 +389,6 @@ export interface RadioChoice {
 export interface RadioCriterion extends BaseCriterion {
 	resourcetype: "radiocriterion";
 	choices: RadioChoice[];
-	options?: CriterionOption[];
 }
 
 /** Multi-checkbox criterion choice option */
@@ -416,8 +403,6 @@ export interface MultiCheckboxChoice {
 export interface MultiCheckboxCriterion extends BaseCriterion {
 	resourcetype: "multicheckboxcriterion";
 	choices: MultiCheckboxChoice[];
-	options?: CriterionOption[];
-	partial_points?: boolean;
 }
 
 /** User input criterion - free text input */

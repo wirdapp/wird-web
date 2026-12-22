@@ -1,9 +1,10 @@
 import { TrashIcon } from "@heroicons/react/20/solid";
 import { Info } from "lucide-react";
 import type React from "react";
-import { useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+// @ts-expect-error - uuid types not installed
+import { v4 as uuidv4 } from "uuid";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,46 +12,34 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldTypes } from "../../../services/contest-criteria/consts";
-import type { CriterionOption } from "../../../types";
 import { CriteriaTypeSelect } from "./criteria-type-select";
-import {
-	hasOptions,
-	MAX_OPTION_LABEL_LENGTH,
-	MAX_OPTION_POINTS,
-	MAX_OPTIONS,
-	MIN_OPTIONS,
-	newOption,
-} from "./option-points";
 
 interface CriteriaTypeFieldsProps {
 	isEdit: boolean;
-	/** The criterion being edited has options without points, saving converts them */
-	legacyOptions?: boolean;
 }
 
-export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({
-	isEdit,
-	legacyOptions,
-}) => {
+interface CriterionOption {
+	id: string;
+	label: string;
+	points: number;
+}
+
+export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }) => {
 	const { t } = useTranslation();
 	const form = useFormContext();
 	const selectedType: string | undefined = form.watch("resourcetype");
 	const options: CriterionOption[] = form.watch("options") || [];
-	const hasOptionFields = hasOptions(selectedType);
-
-	// A new radio / multiple choices criterion starts with the minimum number of options
-	useEffect(() => {
-		if (hasOptionFields && !form.getValues("options")?.length) {
-			form.setValue(
-				"options",
-				Array.from({ length: MIN_OPTIONS }, () => newOption()),
-			);
-		}
-	}, [hasOptionFields, form]);
 
 	const addOption = () => {
 		const currentOptions: CriterionOption[] = form.getValues("options") ?? [];
-		form.setValue("options", [...currentOptions, newOption()]);
+		form.setValue("options", [
+			...currentOptions,
+			{
+				id: uuidv4(),
+				label: "",
+				points: 0,
+			},
+		]);
 	};
 
 	const removeOption = (index: number) => {
@@ -171,28 +160,29 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({
 					/>
 				</div>
 			)}
-			{hasOptionFields && (
-				<div className="space-y-3">
-					<div className="space-y-1">
-						<Label>{t("options")}:</Label>
-						<p className="text-sm text-muted-foreground">
-							{selectedType === FieldTypes.Radio
-								? t("options-points-help-radio")
-								: t("options-points-help-multi")}
-						</p>
-					</div>
-					{legacyOptions && (
-						<Alert>
-							<Info className="h-4 w-4" />
-							<AlertDescription>{t("options-legacy-convert-hint")}</AlertDescription>
-						</Alert>
+			{selectedType === FieldTypes.MultipleChoices && (
+				<FormField
+					control={form.control}
+					name="partial_points"
+					render={({ field }) => (
+						<FormItem className="flex items-center gap-2 space-y-0">
+							<FormControl>
+								<Checkbox checked={field.value} onCheckedChange={field.onChange} />
+							</FormControl>
+							<FormLabel className="font-normal">{t("partial-points")}</FormLabel>
+						</FormItem>
 					)}
-					<div className="flex items-center gap-2 text-xs text-muted-foreground">
-						<span className="flex-1 ps-3">{t("option")}</span>
-						<span className="w-20">{t("criteria-points")}</span>
-						<span className="w-9" />
-					</div>
-					<ol className="list-decimal list-inside space-y-3">
+				/>
+			)}
+			{(selectedType === FieldTypes.Radio || selectedType === FieldTypes.MultipleChoices) && (
+				<div className="space-y-4">
+					<Label>
+						{t("options")} / {t("criteria-points")}:
+					</Label>
+					{selectedType === FieldTypes.MultipleChoices && !form.watch("partial_points") && (
+						<p className="text-sm text-muted-foreground">{t("options-all-or-nothing-hint")}</p>
+					)}
+					<ol className="list-decimal list-inside space-y-4">
 						{options.map((option, index) => (
 							<li key={option.id} className="flex items-center gap-2">
 								<FormField
@@ -200,36 +190,28 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({
 									name={`options.${index}.label`}
 									rules={{ required: t("requiredField") }}
 									render={({ field }) => (
-										<FormItem className="flex-1">
-											<FormControl>
-												<Input
-													className="h-8"
-													placeholder={t("option")}
-													maxLength={MAX_OPTION_LABEL_LENGTH}
-													{...field}
-												/>
-											</FormControl>
-											<FormMessage />
-										</FormItem>
+										<Input className="flex-1 h-8" placeholder={t("option")} {...field} />
 									)}
 								/>
 								<FormField
 									control={form.control}
 									name={`options.${index}.points`}
+									rules={{ required: t("requiredField") }}
 									render={({ field }) => (
 										<FormItem className="w-20">
 											<FormControl>
 												<Input
 													type="number"
-													step={1}
-													min={-MAX_OPTION_POINTS}
-													max={MAX_OPTION_POINTS}
 													className="h-8"
-													aria-label={`${t("option")} ${index + 1}: ${t("criteria-points")}`}
+													aria-label={t("criteria-points")}
 													{...field}
-													onChange={(e) => field.onChange(Number(e.target.value))}
+													onChange={(e) =>
+														// "" while empty or typing "-", Number would turn it into 0
+														field.onChange(e.target.value && Number(e.target.value))
+													}
 												/>
 											</FormControl>
+											<FormMessage />
 										</FormItem>
 									)}
 								/>
@@ -238,8 +220,6 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({
 									variant="ghost"
 									size="sm"
 									onClick={() => removeOption(index)}
-									disabled={options.length <= MIN_OPTIONS}
-									aria-label={t("delete")}
 									className="text-destructive hover:text-destructive"
 								>
 									<TrashIcon className="h-4 w-4" />
@@ -252,7 +232,6 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({
 						variant="outline"
 						size="sm"
 						onClick={addOption}
-						disabled={options.length >= MAX_OPTIONS}
 						className="w-full border-dashed"
 					>
 						{t("add-option")}

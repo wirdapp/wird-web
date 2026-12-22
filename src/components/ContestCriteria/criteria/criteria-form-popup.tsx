@@ -1,5 +1,4 @@
 import { CheckIcon } from "@heroicons/react/24/outline";
-import { isAxiosError } from "axios";
 import React, { useEffect, useRef } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -16,17 +15,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { FieldTypes } from "../../../services/contest-criteria/consts";
-import type { CriterionOption, Section, UUID } from "../../../types";
+import type { Section, UUID } from "../../../types";
 import { CriteriaAdvancedFields } from "./criteria-advanced-fields";
 import { CriteriaBasicFields } from "./criteria-basic-fields";
 import { CriteriaTypeFields } from "./criteria-type-fields";
-import {
-	getMaxPoints,
-	getOptionsError,
-	hasOptions,
-	isLegacyOptions,
-	toOptionPoints,
-} from "./option-points";
 import { useContestCriteria } from "./use-contest-criteria";
 
 interface CriteriaFormPopupProps {
@@ -35,6 +27,12 @@ interface CriteriaFormPopupProps {
 	open: boolean;
 	onClose: () => void;
 	index: number;
+}
+
+interface CriterionOption {
+	id: string;
+	label: string;
+	points: number;
 }
 
 interface CriterionFormValues {
@@ -64,8 +62,6 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 }) => {
 	const [loading, setLoading] = React.useState(false);
 	const [submitting, setSubmitting] = React.useState(false);
-	// The criterion being edited has options without points (saving converts it to per option points)
-	const [legacyOptions, setLegacyOptions] = React.useState(false);
 	const { t } = useTranslation();
 	const form = useForm<CriterionFormValues>({
 		defaultValues: {
@@ -98,20 +94,12 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 			actionsRef.current
 				.getById(criterionId)
 				.then((criterion) => {
-					const values = criterion as unknown as CriterionFormValues;
-					const legacy = hasOptions(values.resourcetype) && isLegacyOptions(values.options);
-					setLegacyOptions(legacy);
-					formRef.current.reset(
-						legacy
-							? { ...values, options: toOptionPoints(values.options ?? [], values.points) }
-							: values,
-					);
+					formRef.current.reset(criterion as unknown as CriterionFormValues);
 				})
 				.finally(() => {
 					setLoading(false);
 				});
 		} else {
-			setLegacyOptions(false);
 			formRef.current.reset({
 				label: "",
 				description: "",
@@ -129,36 +117,25 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 
 	const handleFormSubmit = async (values: CriterionFormValues): Promise<void> => {
 		setSubmitting(true);
-		let payload = values;
 		try {
-			if (hasOptions(values.resourcetype)) {
-				const error = getOptionsError(values.options);
-				if (error) {
-					toast.error(t(error));
+			if (
+				values.resourcetype === FieldTypes.Radio ||
+				values.resourcetype === FieldTypes.MultipleChoices
+			) {
+				if (!values.options || !values.options.some((option) => option.points > 0)) {
+					toast.error(t("correct-option-required"));
 					setSubmitting(false);
 					return;
 				}
-				// The server derives the correct options and the criterion's points from the options'
-				// points, the maximum is still sent so the criterion stays valid for the API
-				const options = (values.options ?? []).map((option) => ({
-					id: option.id,
-					label: option.label,
-					is_correct: (option.points ?? 0) > 0,
-					points: option.points,
-				}));
-				payload = {
-					...values,
-					options,
-					points: getMaxPoints(values.resourcetype, options),
-					partial_points: undefined,
-				};
 			}
 			if (criterionId) {
-				await actions.update(criterionId, payload);
+				await actions.update(criterionId, {
+					...values,
+				});
 				toast.success(t("criteria-updated"));
 			} else {
 				await actions.add({
-					...payload,
+					...values,
 					section: section.id,
 					order_in_section: index,
 					// biome-ignore lint/suspicious/noExplicitAny: form values shape differs from API type
@@ -167,14 +144,7 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 			}
 			handleClose();
 		} catch (e) {
-			// Show the server's validation message (e.g. {"options": ["..."]}) when there is one
-			const serverMessage =
-				isAxiosError(e) && e.response?.status === 400
-					? Object.values(e.response.data ?? {})
-							.flat()
-							.find((message) => typeof message === "string")
-					: undefined;
-			toast.error(serverMessage ?? t("criteria-operation-failed"));
+			toast.error(t("criteria-operation-failed"));
 			console.error(e);
 		} finally {
 			setSubmitting(false);
@@ -220,7 +190,7 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 										<CriteriaBasicFields />
 									</TabsContent>
 									<TabsContent value="type" className="mt-0 p-2">
-										<CriteriaTypeFields isEdit={isEdit} legacyOptions={legacyOptions} />
+										<CriteriaTypeFields isEdit={isEdit} />
 									</TabsContent>
 									<TabsContent value="advanced" className="mt-0 p-2">
 										<CriteriaAdvancedFields />

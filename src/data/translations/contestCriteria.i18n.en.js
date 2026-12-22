@@ -103,17 +103,12 @@ const contestCriteriaI18nEn = {
 	"delete-section-confirm-description": "All criteria recorded in this section will be deleted",
 	"section-delete-failed": "Failed to delete the section",
 	"criteria-type-change-warning": "Criteria type cannot be changed after creation",
+	"partial-points": "Partial points",
 	option: "Option",
 	"contest-started-warning": "Cannot delete sections and criteria after the contest starts",
-	"options-points-help-radio": "The member picks one option and gets its points.",
-	"options-points-help-multi":
-		"The member can pick several options and gets the sum of their points.",
-	"options-legacy-convert-hint":
-		"This criterion gives its full points for the correct options. Saving it converts it to points per option.",
-	"options-min-required": "Add at least two options",
-	"option-points-invalid": "Option points must be whole numbers between -1000 and 1000",
-	"option-points-positive-required": "At least one option must give more than 0 points",
-	"criteria-points-from-options": "Set per option in the criteria type tab. Maximum: {{points}}",
+	"correct-option-required": "At least one option must give more than 0 points",
+	"options-all-or-nothing-hint":
+		"Options with more than 0 points are the correct ones. The member gets the criterion points only if every chosen option is correct.",
 	"select-dates": "Select dates",
 };
 

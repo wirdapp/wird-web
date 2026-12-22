@@ -104,16 +104,12 @@ const contestCriteriaI18nAr = {
 	"delete-section-confirm-description": "سيتم حذف جميع المعايير المسجلة في هذا القسم",
 	"section-delete-failed": "فشل حذف القسم",
 	"criteria-type-change-warning": "لا يمكن تغيير نوع المعيار بعد إنشائه",
+	"partial-points": "النقاط جزئية",
 	option: "خيار",
 	"contest-started-warning": "لا يمكن حذف الأقسام والمعايير بعد بدء المسابقة",
-	"options-points-help-radio": "يختار العضو خياراً واحداً ويحصل على نقاطه.",
-	"options-points-help-multi": "يمكن للعضو اختيار عدة خيارات ويحصل على مجموع نقاطها.",
-	"options-legacy-convert-hint":
-		"يمنح هذا المعيار نقاطه كاملة للخيارات الصحيحة. سيتم تحويله عند الحفظ إلى نقاط لكل خيار.",
-	"options-min-required": "أضف خيارين على الأقل",
-	"option-points-invalid": "يجب أن تكون نقاط الخيارات أعداداً صحيحة بين -1000 و1000",
-	"option-points-positive-required": "يجب أن يعطي خيار واحد على الأقل أكثر من صفر نقطة",
-	"criteria-points-from-options": "تُحدَّد لكل خيار في تبويب نوع المعيار. الحد الأقصى: {{points}}",
+	"correct-option-required": "يجب أن يعطي خيار واحد على الأقل أكثر من صفر نقطة",
+	"options-all-or-nothing-hint":
+		"الخيارات التي تزيد نقاطها عن 0 هي الصحيحة. يحصل العضو على نقاط المعيار فقط إذا كانت كل اختياراته صحيحة.",
 	"select-dates": "اختر التواريخ",
 };
 
