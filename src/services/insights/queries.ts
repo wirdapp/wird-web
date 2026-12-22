@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import axios from "../../util/axios";
 import { getCurrentContestId } from "../contests/utils";
 
@@ -14,5 +15,8 @@ export function useInsights<T>(path: string | undefined, params?: object, keepPr
 			(await axios.get<T>(`/admin_panel/${contestId}/stats/${path}/`, { params })).data,
 		enabled: !!contestId && !!path,
 		placeholderData: keepPrevious ? keepPreviousData : undefined,
+		// Client errors (403, 404, 429) do not go away by asking again, and stats requests are throttled
+		retry: (failures, error) =>
+			failures < 1 && !(isAxiosError(error) && error.response && error.response.status < 500),
 	});
 }
