@@ -34,10 +34,6 @@ export const ContestDetailsBox: React.FC = () => {
 	};
 
 	const handleDuplicate = async () => {
-		if (!currentUser?.email_verified) {
-			toast.error(t("emailNotVerified"));
-			return;
-		}
 		setDuplicating(true);
 		try {
 			const result = await duplicateContest.mutateAsync(currentContest.id);
@@ -99,7 +95,13 @@ export const ContestDetailsBox: React.FC = () => {
 
 				{/* Copies only the sections and criteria, not members, results or other details */}
 				{isAtLeastSuperAdmin(currentUser?.role) && (
-					<Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating}>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={handleDuplicate}
+						disabled={duplicating || !currentUser?.email_verified}
+						title={currentUser?.email_verified ? undefined : t("emailNotVerified")}
+					>
 						{duplicating ? (
 							<Spinner size="sm" className="text-current" />
 						) : (
