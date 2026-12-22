@@ -597,62 +597,6 @@ export interface LeaderboardPerson {
 /** Legacy LeaderboardEntry alias */
 export type LeaderboardEntry = LeaderboardPerson;
 
-/** Leaderboard response */
-export interface LeaderboardResponse {
-	count: number;
-	next: string | null;
-	previous: string | null;
-	results: LeaderboardPerson[];
-}
-
-/** Day detail for user results */
-export interface DayDetail {
-	date: string;
-	total_points: number;
-	point_records: PointRecord[];
-}
-
-/** User results response */
-export interface UserResultsResponse {
-	contest_person: ContestPerson;
-	total_points: number;
-	days: DayDetail[];
-}
-
-/** Category score for member results */
-export interface CategoryScore {
-	contest_criterion__label: string;
-	point_total: number;
-}
-
-/** Day submission summary for member results */
-export interface DaySubmission {
-	index: number;
-	date: string;
-	points: number;
-}
-
-/** Member result from admin panel API (individual member) */
-export interface MemberResult {
-	person_data: Person;
-	total_points: number;
-	rank: number;
-	days: DaySubmission[];
-	scores: CategoryScore[];
-}
-
-/** Top three user for daily results */
-export interface TopThreeUser extends Person {
-	points?: number;
-}
-
-/** Daily submission summary for contest results overview */
-export interface DailySubmissionSummary {
-	date: string;
-	submission_count: number;
-	top_three_by_day?: TopThreeUser[];
-}
-
 /** Serialized data from export job */
 export interface ExportSerializedMember {
 	name: string;

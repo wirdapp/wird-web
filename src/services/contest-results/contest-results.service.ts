@@ -1,9 +1,6 @@
 import type {
 	CreateExportJobData,
-	DailySubmissionSummary,
 	ExportJob,
-	LeaderboardEntry,
-	MemberResult,
 	PointRecord,
 	PointRecordCreateData,
 	PointRecordUpdateData,
@@ -11,19 +8,6 @@ import type {
 import { BaseService } from "../base.service";
 
 class ContestResultsServiceClass extends BaseService {
-	async getResults(params: { contestId?: string } = {}): Promise<DailySubmissionSummary[]> {
-		const cid = this.getContestId(params.contestId);
-		const res = await this.axios.get<DailySubmissionSummary[]>(`/admin_panel/${cid}/results/`);
-		return res.data;
-	}
-
-	async getMemberResults(params: { userId: string; contestId?: string }): Promise<MemberResult> {
-		const { userId, contestId } = params;
-		const cid = this.getContestId(contestId);
-		const res = await this.axios.get<MemberResult>(`/admin_panel/${cid}/results/${userId}`);
-		return res.data;
-	}
-
 	async getMemberDaySubmissions(params: {
 		userId: string;
 		date: string;
@@ -95,12 +79,6 @@ class ContestResultsServiceClass extends BaseService {
 		const { jobId, contestId } = params;
 		const cid = this.getContestId(contestId);
 		await this.axios.delete(`/admin_panel/${cid}/export_results/${jobId}/`);
-	}
-
-	async leaderboard(params: { contestId?: string } = {}): Promise<LeaderboardEntry[]> {
-		const cid = this.getContestId(params.contestId);
-		const res = await this.axios.get<LeaderboardEntry[]>(`/admin_panel/${cid}/leaderboard/`);
-		return res.data;
 	}
 }
 
