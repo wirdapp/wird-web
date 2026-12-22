@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type React from "react";
 import { useMemo, useState } from "react";
@@ -23,33 +24,28 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { useGroups } from "../../services/groups/queries";
-import { useInsightsMembers } from "../../services/insights/queries";
-import type { InsightsDateRange, InsightsMembersOrdering } from "../../types";
+import { useInsights } from "../../services/insights/queries";
+import type { InsightsDateRange, InsightsMembersResponse } from "../../types";
+import { CountryLabel } from "../../util/countries";
 import { getFullName } from "../../util/user-utils";
 import { debounce } from "../../util/utils";
-import { CountryLabel } from "./country-label";
-import { InsightsError, InsightsSkeleton } from "./insights-states";
+import { InsightsStatus } from "./insights-status";
 import { MemberDetailSheet } from "./member-detail-sheet";
-import { useFormatters } from "./use-formatters";
 
 const PAGE_SIZE = 20;
 const ALL_GROUPS = "all";
 
-type SortField = "total_points" | "username" | "submissions_count" | "last_submission_date";
-
 export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => {
-	const { t } = useTranslation();
-	const { formatNumber, formatDate } = useFormatters();
+	const { t, i18n } = useTranslation();
 	const [searchInput, setSearchInput] = useState("");
 	const [search, setSearch] = useState("");
-	const [ordering, setOrdering] = useState<InsightsMembersOrdering>("-total_points");
+	const [ordering, setOrdering] = useState("-total_points");
 	const [group, setGroup] = useState(ALL_GROUPS);
 	// The open member sheet lives in the URL (?member=<id>) so other pages can link straight to it.
 	const [searchParams, setSearchParams] = useSearchParams();
 	const selectedId = searchParams.get("member") ?? undefined;
 	const setSelectedId = (id: string | undefined) =>
-		setSearchParams((prev) => {
-			const params = new URLSearchParams(prev);
+		setSearchParams((params) => {
 			if (id) params.set("member", id);
 			else params.delete("member");
 			return params;
@@ -63,23 +59,23 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 	const setPage = (value: number) => setPageState({ page: value, filtersKey });
 
 	const { data: groups = [] } = useGroups();
-	const { data, isLoading, isError, error, refetch, isPlaceholderData } = useInsightsMembers({
-		...range,
-		search,
-		ordering,
-		group: group === ALL_GROUPS ? undefined : group,
-		page,
-		pageSize: PAGE_SIZE,
-	});
+	const { data, error, refetch, isPlaceholderData } = useInsights<InsightsMembersResponse>(
+		"members",
+		{
+			...range,
+			search: search || undefined,
+			ordering,
+			group: group === ALL_GROUPS ? undefined : group,
+			page,
+			page_size: PAGE_SIZE,
+		},
+		true,
+	);
 
 	// Wait 300ms after the last keystroke so typing does not fire one request per letter.
 	const applySearch = useMemo(() => debounce((value: string) => setSearch(value.trim()), 300), []);
 
-	const toggleSort = (field: SortField) => {
-		setOrdering(ordering === field ? `-${field}` : field);
-	};
-
-	const renderSortableHead = (field: SortField, label: string) => {
+	const renderSortableHead = (field: string, label: string) => {
 		const Icon = ordering === field ? ArrowUp : ordering === `-${field}` ? ArrowDown : ArrowUpDown;
 		const sort =
 			ordering === field ? "ascending" : ordering === `-${field}` ? "descending" : "none";
@@ -88,7 +84,7 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 				<button
 					type="button"
 					className="inline-flex items-center gap-1 hover:text-foreground"
-					onClick={() => toggleSort(field)}
+					onClick={() => setOrdering(ordering === field ? `-${field}` : field)}
 					title={t("insights-sort-by", { column: label })}
 				>
 					{label}
@@ -135,11 +131,9 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 				</Select>
 			</div>
 
-			{isLoading ? (
-				<InsightsSkeleton />
-			) : isError ? (
-				<InsightsError error={error} onRetry={refetch} />
-			) : !data || data.results.length === 0 ? (
+			{!data ? (
+				<InsightsStatus error={error} refetch={refetch} />
+			) : data.results.length === 0 ? (
 				<Empty
 					description={
 						search || group !== ALL_GROUPS ? t("insights-empty-search") : t("insights-empty")
@@ -153,13 +147,13 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 							<TableHeader>
 								<TableRow>
 									<TableHead>{t("insights-col-rank")}</TableHead>
-									{renderSortableHead("username", t("insights-col-member"))}
-									<TableHead>{t("insights-col-country")}</TableHead>
-									{renderSortableHead("total_points", t("insights-col-points"))}
+									{renderSortableHead("username", t("member"))}
+									<TableHead>{t("country")}</TableHead>
+									{renderSortableHead("total_points", t("points"))}
 									{renderSortableHead("submissions_count", t("insights-col-submissions"))}
 									<TableHead>{t("insights-col-active-days")}</TableHead>
 									{renderSortableHead("last_submission_date", t("insights-col-last-submission"))}
-									<TableHead>{t("insights-col-groups")}</TableHead>
+									<TableHead>{t("groups")}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
@@ -171,7 +165,7 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 										onClick={() => setSelectedId(member.id)}
 										onKeyDown={(e) => e.key === "Enter" && setSelectedId(member.id)}
 									>
-										<TableCell>{member.rank === null ? "—" : formatNumber(member.rank)}</TableCell>
+										<TableCell>{member.rank ?? "—"}</TableCell>
 										<TableCell>
 											<div className="flex flex-col">
 												<span className="font-medium">{getFullName(member)}</span>
@@ -179,15 +173,17 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 											</div>
 										</TableCell>
 										<TableCell>
-											<CountryLabel code={member.country} fallback="—" />
+											<CountryLabel code={member.country} />
 										</TableCell>
-										<TableCell className="font-semibold">
-											{formatNumber(member.total_points)}
-										</TableCell>
-										<TableCell>{formatNumber(member.submissions_count)}</TableCell>
-										<TableCell>{formatNumber(member.active_days)}</TableCell>
+										<TableCell className="font-semibold">{member.total_points}</TableCell>
+										<TableCell>{member.submissions_count}</TableCell>
+										<TableCell>{member.active_days}</TableCell>
 										<TableCell className="whitespace-nowrap">
-											{member.last_submission_date ? formatDate(member.last_submission_date) : "—"}
+											{member.last_submission_date
+												? dayjs(member.last_submission_date)
+														.locale(i18n.language)
+														.format("D MMM YYYY")
+												: "—"}
 										</TableCell>
 										<TableCell>
 											<div className="flex flex-wrap gap-1">
@@ -205,7 +201,7 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 					</div>
 					<div className="flex items-center justify-between gap-2">
 						<span className="text-sm text-muted-foreground">
-							{t("insights-members-count", { total: formatNumber(data.count) })}
+							{t("insights-members-count", { total: data.count })}
 						</span>
 						<div className="flex items-center gap-2">
 							<Button
@@ -217,12 +213,7 @@ export const MembersTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =>
 								<ChevronLeft className="h-4 w-4 rtl:rotate-180" />
 								{t("insights-previous")}
 							</Button>
-							<span className="text-sm">
-								{t("insights-page-of", {
-									page: formatNumber(page),
-									total: formatNumber(totalPages),
-								})}
-							</span>
+							<span className="text-sm">{t("insights-page-of", { page, total: totalPages })}</span>
 							<Button
 								variant="outline"
 								size="sm"

@@ -10,30 +10,26 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { useInsightsCriteria } from "../../services/insights/queries";
-import type { InsightsDateRange } from "../../types";
-import { InsightsError, InsightsSkeleton } from "./insights-states";
-import { useFormatters } from "./use-formatters";
+import { useInsights } from "../../services/insights/queries";
+import type { InsightsCriterion, InsightsDateRange } from "../../types";
+import { InsightsStatus } from "./insights-status";
 
 export const CriteriaTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => {
 	const { t } = useTranslation();
-	const { formatNumber, formatPercent } = useFormatters();
-	const { data, isLoading, isError, error, refetch } = useInsightsCriteria(range);
+	const { data, error, refetch } = useInsights<InsightsCriterion[]>("criteria", range);
 
-	if (isLoading) return <InsightsSkeleton />;
-	if (isError) return <InsightsError error={error} onRetry={refetch} />;
-	if (!data || data.length === 0)
-		return <Empty description={t("insights-empty")} className="py-20" />;
+	if (!data) return <InsightsStatus error={error} refetch={refetch} />;
+	if (data.length === 0) return <Empty description={t("insights-empty")} className="py-20" />;
 
 	return (
 		<Table>
 			<TableHeader>
 				<TableRow>
-					<TableHead>{t("insights-col-criterion")}</TableHead>
+					<TableHead>{t("criterion")}</TableHead>
 					<TableHead>{t("insights-col-submissions")}</TableHead>
-					<TableHead>{t("insights-col-participants")}</TableHead>
+					<TableHead>{t("participants")}</TableHead>
 					<TableHead className="min-w-40">{t("insights-col-completion")}</TableHead>
-					<TableHead>{t("insights-col-points")}</TableHead>
+					<TableHead>{t("points")}</TableHead>
 					<TableHead>{t("insights-col-average-points")}</TableHead>
 				</TableRow>
 			</TableHeader>
@@ -50,8 +46,8 @@ export const CriteriaTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =
 						)}
 						<TableRow>
 							<TableCell>{criterion.label}</TableCell>
-							<TableCell>{formatNumber(criterion.submissions_count)}</TableCell>
-							<TableCell>{formatNumber(criterion.participants_count)}</TableCell>
+							<TableCell>{criterion.submissions_count}</TableCell>
+							<TableCell>{criterion.participants_count}</TableCell>
 							<TableCell>
 								<div className="flex items-center gap-2">
 									<div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
@@ -60,13 +56,11 @@ export const CriteriaTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =
 											style={{ width: `${Math.min(100, criterion.completion_rate * 100)}%` }}
 										/>
 									</div>
-									<span className="text-sm">{formatPercent(criterion.completion_rate)}</span>
+									<span className="text-sm">{`${Math.round(criterion.completion_rate * 1000) / 10}%`}</span>
 								</div>
 							</TableCell>
-							<TableCell className="font-semibold">
-								{formatNumber(criterion.total_points)}
-							</TableCell>
-							<TableCell>{formatNumber(criterion.average_points_per_submission)}</TableCell>
+							<TableCell className="font-semibold">{criterion.total_points}</TableCell>
+							<TableCell>{criterion.average_points_per_submission}</TableCell>
 						</TableRow>
 					</Fragment>
 				))}

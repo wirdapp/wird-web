@@ -10,21 +10,17 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { useInsightsGroups } from "../../services/insights/queries";
-import type { InsightsDateRange } from "../../types";
-import { InsightsBarChart } from "./bar-chart";
-import { InsightsError, InsightsSkeleton } from "./insights-states";
-import { useFormatters } from "./use-formatters";
+import { useInsights } from "../../services/insights/queries";
+import type { InsightsDateRange, InsightsGroup } from "../../types";
+import { InsightsBarChart } from "./charts";
+import { InsightsStatus } from "./insights-status";
 
 export const GroupsTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => {
 	const { t } = useTranslation();
-	const { formatNumber } = useFormatters();
-	const { data, isLoading, isError, error, refetch } = useInsightsGroups(range);
+	const { data, error, refetch } = useInsights<InsightsGroup[]>("groups", range);
 
-	if (isLoading) return <InsightsSkeleton />;
-	if (isError) return <InsightsError error={error} onRetry={refetch} />;
-	if (!data || data.length === 0)
-		return <Empty description={t("insights-empty")} className="py-20" />;
+	if (!data) return <InsightsStatus error={error} refetch={refetch} />;
+	if (data.length === 0) return <Empty description={t("insights-empty")} className="py-20" />;
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -35,7 +31,7 @@ export const GroupsTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => 
 				<CardContent>
 					<InsightsBarChart
 						data={data.map((g) => ({ name: g.name, value: g.total_points }))}
-						label={t("insights-col-points")}
+						label={t("points")}
 					/>
 				</CardContent>
 			</Card>
@@ -43,9 +39,9 @@ export const GroupsTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => 
 				<TableHeader>
 					<TableRow>
 						<TableHead>{t("insights-col-rank")}</TableHead>
-						<TableHead>{t("insights-col-group")}</TableHead>
-						<TableHead>{t("insights-col-members")}</TableHead>
-						<TableHead>{t("insights-col-points")}</TableHead>
+						<TableHead>{t("insights-group")}</TableHead>
+						<TableHead>{t("members")}</TableHead>
+						<TableHead>{t("points")}</TableHead>
 						<TableHead>{t("insights-col-average-per-member")}</TableHead>
 						<TableHead>{t("insights-col-submissions")}</TableHead>
 					</TableRow>
@@ -53,12 +49,12 @@ export const GroupsTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => 
 				<TableBody>
 					{data.map((group) => (
 						<TableRow key={group.id}>
-							<TableCell>{formatNumber(group.rank)}</TableCell>
+							<TableCell>{group.rank}</TableCell>
 							<TableCell className="font-medium">{group.name}</TableCell>
-							<TableCell>{formatNumber(group.members_count)}</TableCell>
-							<TableCell className="font-semibold">{formatNumber(group.total_points)}</TableCell>
-							<TableCell>{formatNumber(group.average_points_per_member)}</TableCell>
-							<TableCell>{formatNumber(group.submissions_count)}</TableCell>
+							<TableCell>{group.members_count}</TableCell>
+							<TableCell className="font-semibold">{group.total_points}</TableCell>
+							<TableCell>{group.average_points_per_member}</TableCell>
+							<TableCell>{group.submissions_count}</TableCell>
 						</TableRow>
 					))}
 				</TableBody>
