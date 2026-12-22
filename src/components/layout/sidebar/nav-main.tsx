@@ -4,7 +4,6 @@ import { ReactComponent as CriteriaIcon } from "assets/icons/criterias.svg";
 import { ReactComponent as GroupsIcon } from "assets/icons/group.svg";
 import { ReactComponent as HomeIcon } from "assets/icons/home.svg";
 import { ReactComponent as InsightsIcon } from "assets/icons/insights.svg";
-import { ReactComponent as LeaderBoard } from "assets/icons/leaderBoard.svg";
 import { ReactComponent as ResultsIcon } from "assets/icons/results.svg";
 import { ReactComponent as ParticipantsIcon } from "assets/icons/students.svg";
 import { useTranslation } from "react-i18next";
@@ -24,8 +23,7 @@ const menuItems = [
 	{ to: "/dashboard/", icon: HomeIcon, labelKey: "home-page", end: true },
 	{ to: "/dashboard/competition", icon: CompInfoIcon, labelKey: "contest-information" },
 	{ to: "/dashboard/groups", icon: GroupsIcon, labelKey: "groups-page" },
-	{ to: "/dashboard/results/overview", icon: ResultsIcon, labelKey: "results-page" },
-	{ to: "/dashboard/leaderboard", icon: LeaderBoard, labelKey: "leaders-board" },
+	{ to: "/dashboard/results/members", icon: ResultsIcon, labelKey: "results-page" },
 	{ to: "/dashboard/participants", icon: ParticipantsIcon, labelKey: "participants" },
 ];
 

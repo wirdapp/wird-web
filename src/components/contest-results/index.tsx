@@ -9,7 +9,6 @@ import { isAtLeastSuperAdmin } from "../../util/roles";
 import { useDashboardData } from "../../util/routes-data";
 import { MembersResults } from "./members-results/members-results";
 import { ExportResults } from "./results-overview/export-results";
-import { ResultsOverview } from "./results-overview/results-overview";
 
 export const ContestResults: React.FC = () => {
 	const { t } = useTranslation();
@@ -28,15 +27,11 @@ export const ContestResults: React.FC = () => {
 			) : (
 				<Tabs value={tabParam} onValueChange={onTabChange} className="h-full flex flex-col">
 					<TabsList>
-						<TabsTrigger value="overview">{t("results-overview")}</TabsTrigger>
 						<TabsTrigger value="members">{t("results-members")}</TabsTrigger>
 						{isAtLeastSuperAdmin(currentUser?.role) && (
 							<TabsTrigger value="export">{t("exportToExcel")}</TabsTrigger>
 						)}
 					</TabsList>
-					<TabsContent value="overview" className="flex-1">
-						<ResultsOverview />
-					</TabsContent>
 					<TabsContent value="members" className="flex-1">
 						<MembersResults />
 					</TabsContent>

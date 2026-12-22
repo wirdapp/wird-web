@@ -10,10 +10,10 @@ import { useGroup, useGroupLeaderboard, useGroupMembers } from "../../services/g
 import type { GroupAnnouncement as GroupAnnouncementType } from "../../types";
 import { AnimatedPage } from "../../ui/animated-page";
 import Loader from "../Loader";
-import { LeaderboardList } from "../leaderboard/leaderboard-list";
 import { GroupAnnouncement } from "./group-announcement";
 import { GroupInfo } from "./group-info";
 import { GroupMembers } from "./group-members";
+import { LeaderboardList } from "./leaderboard-list";
 
 export const GroupDetailPage: React.FC = () => {
 	const { t } = useTranslation();

@@ -1,6 +1,5 @@
 import type React from "react";
-import { useLeaderboard } from "../../services/contest-results/queries";
-import { useMembers } from "../../services/members/queries";
+import { useInsightsMembers, useInsightsOverview } from "../../services/insights/queries";
 import { AnimatedPage } from "../../ui/animated-page";
 import { useDashboardData } from "../../util/routes-data";
 import { getFullName } from "../../util/user-utils";
@@ -11,25 +10,24 @@ import TopRanks from "./TopRanks";
 function Home(): React.ReactElement {
 	const { currentUser, currentContest } = useDashboardData();
 
-	const { data: membersData, isLoading: studentsLoading } = useMembers({
-		contestId: currentContest?.id,
+	// Same numbers as the Insights page: the participants count and the ranking come from there.
+	const { data: overview, isLoading: overviewLoading } = useInsightsOverview({});
+	const { data: membersData, isLoading: topMembersLoading } = useInsightsMembers({
+		ordering: "-total_points",
+		pageSize: 3,
 	});
 
-	const { data: leaderboardData, isLoading: topMembersLoading } = useLeaderboard(
-		currentContest?.id,
-	);
-
-	const students = membersData?.results ?? [];
-	const topMembers = leaderboardData?.slice(0, 3) ?? [];
+	// Members without points have no rank and are not part of the top 3
+	const topMembers = membersData?.results.filter((member) => member.rank !== null) ?? [];
 
 	return (
 		<AnimatedPage className="flex flex-col justify-center items-start gap-4 min-[900px]:gap-8">
 			<HomeBanner name={getFullName(currentUser)} />
 			{currentContest && <ContestDetailsBox />}
 			<TopRanks
-				students={students}
+				participantsCount={overview?.members.total_participants}
+				participantsLoading={overviewLoading}
 				topMembers={topMembers}
-				studentsLoading={studentsLoading}
 				topMembersLoading={topMembersLoading}
 			/>
 		</AnimatedPage>

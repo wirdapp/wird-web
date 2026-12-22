@@ -9,7 +9,6 @@ import Home from "./components/Home";
 import { Insights } from "./components/insights";
 import Login from "./components/Login";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
-import Leaderboard from "./components/leaderboard";
 import Signup from "./components/Signup";
 import Students from "./components/users";
 import "dayjs/locale/ar";
@@ -103,11 +102,7 @@ export const router = createBrowserRouter([
 					},
 					{
 						path: "leaderboard",
-						loader: (): RouteData => ({
-							title: "leaders-board",
-						}),
-						element: <Leaderboard />,
-						errorElement: <ErrorBoundary />,
+						loader: () => redirect("/dashboard/insights/members"),
 					},
 					{
 						path: "participants",
@@ -138,6 +133,10 @@ export const router = createBrowserRouter([
 						}),
 						element: <ContestCriteria />,
 						errorElement: <ErrorBoundary />,
+					},
+					{
+						path: "results/overview",
+						loader: () => redirect("/dashboard/insights/overview"),
 					},
 					{
 						path: "results/:tab",

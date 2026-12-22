@@ -47,7 +47,7 @@ function HomeBanner(props: HomeBannerProps): React.ReactElement {
 
 					{currentContest ? (
 						<Button
-							render={<Link to="/dashboard/results/overview" />}
+							render={<Link to="/dashboard/insights/overview" />}
 							className="bg-[#fdd561] text-black hover:bg-[#fdd561]/90 rounded-full px-6 py-5 font-bold"
 						>
 							{t("see-contest-result")}

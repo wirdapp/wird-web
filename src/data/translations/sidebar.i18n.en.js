@@ -6,7 +6,7 @@ const sidebarI18nEn = {
 	students: "Participants",
 	criterias: "Contest Criteria",
 	"text-inputs": "Text Inputs",
-	"results-page": "Results Page",
+	"results-page": "Edit points & export",
 	"extract-results": "Extract Results",
 	"groups-page": "Groups",
 	"top-3-rank": "Top 3 rank",
