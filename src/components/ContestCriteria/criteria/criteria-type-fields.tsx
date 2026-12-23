@@ -11,49 +11,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FieldTypes } from "../../../services/contest-criteria/consts";
+import type { CriterionOption } from "../../../types";
 import { CriteriaTypeSelect } from "./criteria-type-select";
 
 interface CriteriaTypeFieldsProps {
 	isEdit: boolean;
 }
 
-interface CriterionOption {
-	id: string;
-	label: string;
-	is_correct: boolean;
-}
-
 export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }) => {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const form = useFormContext();
 	const selectedType: string | undefined = form.watch("resourcetype");
 	const options: CriterionOption[] = form.watch("options") || [];
-
-	const onCheckboxChecked = (checked: boolean, index: number): void => {
-		const currentOptions: CriterionOption[] = form.getValues("options") ?? [];
-
-		if (selectedType === FieldTypes.Radio) {
-			if (checked) {
-				form.setValue(
-					"options",
-					currentOptions.map((option, i) => ({
-						...option,
-						is_correct: i === index,
-					})),
-				);
-			}
-		} else if (selectedType === FieldTypes.MultipleChoices) {
-			form.setValue(
-				"options",
-				currentOptions.map((option, i) => ({
-					...option,
-					is_correct: i === index ? checked : option.is_correct,
-				})),
-			);
-		}
-	};
 
 	const addOption = () => {
 		const currentOptions: CriterionOption[] = form.getValues("options") ?? [];
@@ -62,7 +32,7 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 			{
 				id: uuidv4(),
 				label: "",
-				is_correct: false,
+				points: 0,
 			},
 		]);
 	};
@@ -201,7 +171,16 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 			)}
 			{(selectedType === FieldTypes.Radio || selectedType === FieldTypes.MultipleChoices) && (
 				<div className="space-y-4">
-					<Label>{t("options")}:</Label>
+					<Label>
+						{t("options")} / {t("criteria-points")}:
+					</Label>
+					<p className="text-sm text-muted-foreground">
+						{t(
+							selectedType === FieldTypes.MultipleChoices && !form.watch("partial_points")
+								? "options-all-or-nothing-hint"
+								: "options-points-hint",
+						)}
+					</p>
 					<ol className="list-decimal list-inside space-y-4">
 						{options.map((option, index) => (
 							<li key={option.id} className="flex items-center gap-2">
@@ -218,28 +197,35 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 										</FormItem>
 									)}
 								/>
-								<TooltipProvider>
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<div>
-												<Checkbox
-													checked={options[index]?.is_correct}
-													onCheckedChange={(checked) =>
-														onCheckboxChecked(checked as boolean, index)
+								<FormField
+									control={form.control}
+									name={`options.${index}.points`}
+									rules={{ required: t("requiredField") }}
+									render={({ field }) => (
+										<FormItem className="w-20">
+											<FormControl>
+												<Input
+													type="number"
+													dir="ltr"
+													className="h-8"
+													aria-label={t("criteria-points")}
+													{...field}
+													onChange={(e) =>
+														// "" while empty or typing "-", Number would turn it into 0
+														field.onChange(e.target.value && Number(e.target.value))
 													}
 												/>
-											</div>
-										</TooltipTrigger>
-										<TooltipContent side={i18n.dir() === "ltr" ? "right" : "left"}>
-											{t("is-correct")}
-										</TooltipContent>
-									</Tooltip>
-								</TooltipProvider>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
 								<Button
 									type="button"
 									variant="ghost"
 									size="sm"
 									onClick={() => removeOption(index)}
+									aria-label={t("delete")}
 									className="text-destructive hover:text-destructive"
 								>
 									<TrashIcon className="h-4 w-4" />
