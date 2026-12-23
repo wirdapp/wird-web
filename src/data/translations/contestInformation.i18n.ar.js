@@ -77,6 +77,8 @@ const contestInformationI18nAr = {
 	country: "الدولة",
 	"code-error": "كود غير صالح",
 	days: "أيام",
+	"duplicate-contest": "تكرار المسابقة",
+	"contest-duplicate-failed": "فشل تكرار المسابقة",
 };
 
 export default contestInformationI18nAr;

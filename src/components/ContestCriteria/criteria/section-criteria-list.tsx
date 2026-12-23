@@ -16,7 +16,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { TrashIcon } from "@heroicons/react/20/solid";
-import { EyeSlashIcon, PencilSquareIcon, PlusIcon } from "@heroicons/react/24/outline";
+import {
+	DocumentDuplicateIcon,
+	EyeSlashIcon,
+	PencilSquareIcon,
+	PlusIcon,
+} from "@heroicons/react/24/outline";
 import { Bars2Icon } from "@heroicons/react/24/solid";
 import { isAxiosError } from "axios";
 import type React from "react";
@@ -29,6 +34,7 @@ import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { FieldTypes, FieldTypesIcons } from "../../../services/contest-criteria/consts";
+import { useDuplicateCriteria } from "../../../services/contest-criteria/queries";
 import type { Criterion, Section, UUID } from "../../../types";
 import { CriteriaFormPopup } from "./criteria-form-popup";
 import { useContestCriteria } from "./use-contest-criteria";
@@ -47,6 +53,7 @@ function SortableCriterionItem({
 	onDelete: () => void;
 }) {
 	const { t } = useTranslation();
+	const duplicate = useDuplicateCriteria();
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: item.id,
 	});
@@ -56,6 +63,15 @@ function SortableCriterionItem({
 		opacity: isDragging ? 0.5 : 1,
 	};
 	const Icon = FieldTypesIcons[item.resourcetype] ?? FieldTypesIcons[FieldTypes.Text];
+
+	const handleDuplicate = () =>
+		duplicate.mutate(item.id, {
+			onSuccess: () => toast.success(t("criteria-duplicated")),
+			onError: (e) =>
+				toast.error(
+					(isAxiosError(e) && e.response?.data?.detail) || t("criteria-duplicate-failed"),
+				),
+		});
 
 	return (
 		<div
@@ -96,6 +112,17 @@ function SortableCriterionItem({
 				</Button>
 				<Button variant="ghost" size="icon" className="h-8 w-8" onClick={onEdit}>
 					<PencilSquareIcon className="h-4 w-4" />
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					className="h-8 w-8"
+					title={t("duplicate-criteria")}
+					aria-label={t("duplicate-criteria")}
+					onClick={handleDuplicate}
+					disabled={duplicate.isPending}
+				>
+					<DocumentDuplicateIcon className="h-4 w-4" />
 				</Button>
 				<ConfirmDialog
 					trigger={

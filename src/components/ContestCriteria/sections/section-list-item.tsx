@@ -1,7 +1,12 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { TrashIcon } from "@heroicons/react/20/solid";
-import { CheckIcon, ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+	CheckIcon,
+	ChevronDownIcon,
+	DocumentDuplicateIcon,
+	XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { Bars2Icon } from "@heroicons/react/24/solid";
 import { isAxiosError } from "axios";
 import type React from "react";
@@ -18,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useDuplicateSection } from "../../../services/contest-criteria/queries";
 import { colors } from "../../../styles";
 import type { Section } from "../../../types";
 import { SectionCriteriaList } from "../criteria/section-criteria-list";
@@ -34,6 +40,7 @@ export const SectionListItem: React.FC<SectionListItemProps> = ({ section }) => 
 	const [sectionLabel, setSectionLabel] = useState(section.label);
 	const [updating, setUpdating] = useState(false);
 	const { actions } = useContestSections();
+	const duplicate = useDuplicateSection();
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: section.id,
 	});
@@ -68,6 +75,13 @@ export const SectionListItem: React.FC<SectionListItemProps> = ({ section }) => 
 			setUpdating(false);
 		}
 	};
+
+	const onDuplicate = () =>
+		duplicate.mutate(section.id, {
+			onSuccess: () => toast.success(t("section-duplicated")),
+			onError: (e) =>
+				toast.error((isAxiosError(e) && e.response?.data?.detail) || t("section-duplicate-failed")),
+		});
 
 	const onDelete = async (): Promise<void> => {
 		try {
@@ -146,6 +160,17 @@ export const SectionListItem: React.FC<SectionListItemProps> = ({ section }) => 
 							<div className="flex items-center gap-1">
 								<Button variant="ghost" size="icon" className="h-8 w-8 cursor-grab" {...listeners}>
 									<Bars2Icon className="h-4 w-4" />
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon"
+									className="h-8 w-8"
+									title={t("duplicate-section")}
+									aria-label={t("duplicate-section")}
+									onClick={onDuplicate}
+									disabled={duplicate.isPending}
+								>
+									<DocumentDuplicateIcon className="h-4 w-4" />
 								</Button>
 								<ConfirmDialog
 									trigger={

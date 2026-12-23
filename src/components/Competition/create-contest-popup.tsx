@@ -27,6 +27,7 @@ import { Result } from "@/components/ui/result";
 import { Textarea } from "@/components/ui/textarea";
 import { ContestsService } from "../../services/contests/contests.service";
 import { changeCurrentContest } from "../../services/contests/utils";
+import { contestCodeSchema } from "../../util/contest-utils";
 import { useDashboardData } from "../../util/routes-data";
 
 interface CreateContestPopupProps {
@@ -48,10 +49,7 @@ export const CreateContestPopup: React.FC<CreateContestPopupProps> = ({ visible,
 	const [submitting, setSubmitting] = React.useState<boolean>(false);
 
 	const formSchema = z.object({
-		contest_id: z
-			.string()
-			.min(1, t("contest-code-required-error"))
-			.min(6, t("contest-code-invalid-error")),
+		contest_id: contestCodeSchema(t),
 		name: z.string().min(1, t("contest-name-required-error")),
 		description: z.string().optional(),
 		start_date: z.string().min(1, t("requiredField")),

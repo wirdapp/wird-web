@@ -1,16 +1,24 @@
-import { ClipboardDocumentIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
+import {
+	ClipboardDocumentIcon,
+	DocumentDuplicateIcon,
+	Squares2X2Icon,
+} from "@heroicons/react/24/outline";
 import dayjs from "dayjs";
 import type React from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { isAtLeastSuperAdmin } from "../../util/roles";
+import { Button } from "@/components/ui/button";
+import { isAtLeastSuperAdmin, isOwner } from "../../util/roles";
 import { useDashboardData } from "../../util/routes-data";
 import { UsageBadge } from "../ai-chat/usage-badge";
 import { ContestBadge } from "./contest-badge";
+import { DuplicateContestPopup } from "./duplicate-contest-popup";
 
 export const ContestDetailsBox: React.FC = () => {
 	const { currentContest, currentUser } = useDashboardData();
 	const { t, i18n } = useTranslation();
+	const [duplicateOpen, setDuplicateOpen] = useState(false);
 
 	if (!currentContest) {
 		return null;
@@ -62,6 +70,26 @@ export const ContestDetailsBox: React.FC = () => {
 					<div className="flex flex-wrap items-center gap-2 text-grey-dark">
 						{t("ai-chat-title")}: <UsageBadge linkTo="/dashboard/ai" />
 					</div>
+				)}
+
+				{/* Only the contest owner may copy the contest (sections and criteria only, no members or results) */}
+				{isOwner(currentUser?.role) && (
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => setDuplicateOpen(true)}
+						disabled={!currentUser?.email_verified}
+						title={currentUser?.email_verified ? undefined : t("emailNotVerified")}
+					>
+						<DocumentDuplicateIcon />
+						{t("duplicate-contest")}
+					</Button>
+				)}
+				{duplicateOpen && (
+					<DuplicateContestPopup
+						contestId={currentContest.id}
+						onClose={() => setDuplicateOpen(false)}
+					/>
 				)}
 			</div>
 		</div>

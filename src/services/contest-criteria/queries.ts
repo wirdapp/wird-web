@@ -75,6 +75,23 @@ export function useUpdateSection() {
 	});
 }
 
+export function useDuplicateSection() {
+	const queryClient = useQueryClient();
+	const contestId = getCurrentContestId();
+
+	return useMutation({
+		mutationFn: (id: string) => ContestCriteriaService.duplicateSection({ id, contestId }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: contestCriteriaKeys.sectionsList(contestId),
+			});
+			queryClient.invalidateQueries({
+				queryKey: contestCriteriaKeys.criteriaList(contestId),
+			});
+		},
+	});
+}
+
 export function useDeleteSection() {
 	const queryClient = useQueryClient();
 	const contestId = getCurrentContestId();
@@ -179,6 +196,20 @@ export function useUpdateCriteria() {
 	return useMutation({
 		mutationFn: ({ id, criterion }: { id: string; criterion: CriterionUpdateData }) =>
 			ContestCriteriaService.updateCriteria({ id, criterion, contestId }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: contestCriteriaKeys.criteriaList(contestId),
+			});
+		},
+	});
+}
+
+export function useDuplicateCriteria() {
+	const queryClient = useQueryClient();
+	const contestId = getCurrentContestId();
+
+	return useMutation({
+		mutationFn: (id: string) => ContestCriteriaService.duplicateCriteria({ id, contestId }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: contestCriteriaKeys.criteriaList(contestId),

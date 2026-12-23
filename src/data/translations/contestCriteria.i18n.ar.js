@@ -109,6 +109,12 @@ const contestCriteriaI18nAr = {
 	option: "خيار",
 	"contest-started-warning": "لا يمكن حذف الأقسام والمعايير بعد بدء المسابقة",
 	"correct-option-required": "يجب اختيار إجابة صحيحة",
+	"duplicate-criteria": "تكرار المعيار",
+	"criteria-duplicated": "تم تكرار المعيار بنجاح",
+	"criteria-duplicate-failed": "فشل تكرار المعيار",
+	"duplicate-section": "تكرار القسم",
+	"section-duplicated": "تم تكرار القسم بنجاح",
+	"section-duplicate-failed": "فشل تكرار القسم",
 	"select-dates": "اختر التواريخ",
 };
 
