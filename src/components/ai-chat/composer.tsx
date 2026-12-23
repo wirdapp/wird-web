@@ -4,21 +4,20 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import type { AIUsage } from "../../types";
 import { UsageBadge } from "./usage-badge";
 
-export const MAX_MESSAGE_LENGTH = 2000;
-/** Show the character counter from this length on */
-const COUNTER_FROM = 1800;
+const MAX_LENGTH = 2000;
 
 interface ComposerProps {
 	value: string;
 	onChange: (value: string) => void;
-	onSend: () => void;
-	/** True while a request runs: the send button is disabled */
+	/** Called with the trimmed text, only when it can be sent */
+	onSend: (text: string) => void;
 	sending: boolean;
-	/** True when nobody can send (quota used up or assistant not configured) */
+	/** True when nobody can send: quota used up or assistant not configured */
 	blocked: boolean;
-	textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+	usage: AIUsage | undefined;
 }
 
 export const Composer: React.FC<ComposerProps> = ({
@@ -27,28 +26,44 @@ export const Composer: React.FC<ComposerProps> = ({
 	onSend,
 	sending,
 	blocked,
-	textareaRef,
+	usage,
 }) => {
-	const { t } = useTranslation();
-	const canSend = !sending && !blocked && value.trim().length > 0;
+	const { t, i18n } = useTranslation();
+	// Too long a text is kept and counted, not cut: a `maxLength` would silently drop pasted text
+	const { length } = value.trim();
+	const canSend = !blocked && !sending && length > 0 && length <= MAX_LENGTH;
 
-	const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>): void => {
-		// Enter sends, Shift+Enter adds a new line (ignore Enter that confirms an IME composition)
-		if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-			event.preventDefault();
-			if (canSend) onSend();
-		}
+	const handleSend = (): void => {
+		if (canSend) onSend(value.trim());
 	};
 
 	return (
-		<div className="flex flex-col gap-2">
+		<>
+			{blocked && (
+				<p role="alert" className="text-sm text-destructive">
+					{usage?.enabled
+						? t("ai-chat-error-quota", {
+								limit: usage.limit,
+								time: new Date(usage.resets_at).toLocaleString(i18n.language, {
+									dateStyle: "medium",
+									timeStyle: "short",
+								}),
+							})
+						: t("ai-chat-error-not-configured")}
+				</p>
+			)}
 			<div className="flex items-end gap-2">
 				<Textarea
-					ref={textareaRef}
 					value={value}
 					onChange={(event) => onChange(event.target.value)}
-					onKeyDown={onKeyDown}
-					maxLength={MAX_MESSAGE_LENGTH}
+					onKeyDown={(event) => {
+						// Enter sends, Shift+Enter adds a line (not the Enter that confirms an IME composition)
+						if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+							event.preventDefault();
+							handleSend();
+						}
+					}}
+					aria-invalid={length > MAX_LENGTH}
 					disabled={blocked}
 					rows={1}
 					dir="auto"
@@ -59,27 +74,27 @@ export const Composer: React.FC<ComposerProps> = ({
 				<Button
 					type="button"
 					size="icon"
-					onClick={onSend}
+					onClick={handleSend}
 					disabled={!canSend}
 					aria-label={t("ai-chat-send")}
-					title={t("ai-chat-send")}
 				>
 					<SendHorizontal className="rtl:-scale-x-100" aria-hidden="true" />
 				</Button>
 			</div>
-			<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-				<span className="hidden sm:inline">{t("ai-chat-input-hint")}</span>
-				<div className="flex items-center gap-2 sm:ms-auto">
-					{value.length >= COUNTER_FROM && (
-						<span
-							className={cn(value.length >= MAX_MESSAGE_LENGTH && "font-medium text-destructive")}
-						>
-							{t("ai-chat-counter", { length: value.length, max: MAX_MESSAGE_LENGTH })}
-						</span>
-					)}
-					<UsageBadge />
-				</div>
+			<div className="flex items-center justify-end gap-2">
+				{length > MAX_LENGTH * 0.9 && (
+					<bdi
+						dir="ltr"
+						className={cn(
+							"text-xs text-muted-foreground",
+							length > MAX_LENGTH && "font-medium text-destructive",
+						)}
+					>
+						{length} / {MAX_LENGTH}
+					</bdi>
+				)}
+				<UsageBadge />
 			</div>
-		</div>
+		</>
 	);
 };
