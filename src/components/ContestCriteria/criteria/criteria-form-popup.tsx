@@ -1,6 +1,6 @@
 import { CheckIcon } from "@heroicons/react/24/outline";
 import React, { useEffect, useRef } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { type FieldErrors, FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,25 @@ interface CriterionFormValues {
 	deactivate_on_dates?: string[];
 }
 
+// Which tab each form field lives on, in tab order. Used to jump to the first
+// tab that has a validation error so an error is never hidden on another tab.
+const TAB_FIELDS = {
+	basic: ["label", "description", "points"],
+	type: [
+		"resourcetype",
+		"allow_multiline",
+		"lower_bound",
+		"upper_bound",
+		"checked_label",
+		"unchecked_label",
+		"partial_points",
+		"options",
+	],
+	advanced: ["visible", "active", "activate_on_dates", "deactivate_on_dates"],
+} as const;
+
+type CriterionTab = keyof typeof TAB_FIELDS;
+
 export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 	criterionId,
 	section,
@@ -62,6 +81,8 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 }) => {
 	const [loading, setLoading] = React.useState(false);
 	const [submitting, setSubmitting] = React.useState(false);
+	const [activeTab, setActiveTab] = React.useState<CriterionTab>("basic");
+	const formElementRef = useRef<HTMLFormElement>(null);
 	const { t } = useTranslation();
 	const form = useForm<CriterionFormValues>({
 		defaultValues: {
@@ -89,6 +110,7 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 
 	useEffect(() => {
 		if (!open) return;
+		setActiveTab("basic");
 		if (criterionId) {
 			setLoading(true);
 			actionsRef.current
@@ -151,6 +173,19 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 		}
 	};
 
+	// Validation failed: show the first tab that has an error and focus the field.
+	const handleInvalid = (errors: FieldErrors<CriterionFormValues>): void => {
+		const firstTab = (Object.keys(TAB_FIELDS) as CriterionTab[]).find((tab) =>
+			TAB_FIELDS[tab].some((name) => name in errors),
+		);
+		if (!firstTab) return;
+		setActiveTab(firstTab);
+		// Wait for the tab content to mount before focusing the invalid field.
+		requestAnimationFrame(() => {
+			formElementRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+		});
+	};
+
 	const handleClose = (): void => {
 		onClose();
 		form.reset();
@@ -170,10 +205,14 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 					)}
 					<FormProvider {...form}>
 						<form
-							onSubmit={form.handleSubmit(handleFormSubmit)}
+							ref={formElementRef}
+							onSubmit={form.handleSubmit(handleFormSubmit, handleInvalid)}
 							className={cn("space-y-6", loading && "opacity-50 pointer-events-none")}
 						>
-							<Tabs defaultValue="basic">
+							<Tabs
+								value={activeTab}
+								onValueChange={(value) => setActiveTab(value as CriterionTab)}
+							>
 								<TabsList className="w-full">
 									<TabsTrigger value="basic" className="flex-1">
 										{t("criteria-basic")}
@@ -186,13 +225,13 @@ export const CriteriaFormPopup: React.FC<CriteriaFormPopupProps> = ({
 									</TabsTrigger>
 								</TabsList>
 								<div className="min-h-[320px] max-h-[400px] overflow-y-auto mt-4">
-									<TabsContent value="basic" className="mt-0 p-2">
+									<TabsContent value="basic" keepMounted className="mt-0 p-2">
 										<CriteriaBasicFields />
 									</TabsContent>
-									<TabsContent value="type" className="mt-0 p-2">
+									<TabsContent value="type" keepMounted className="mt-0 p-2">
 										<CriteriaTypeFields isEdit={isEdit} />
 									</TabsContent>
-									<TabsContent value="advanced" className="mt-0 p-2">
+									<TabsContent value="advanced" keepMounted className="mt-0 p-2">
 										<CriteriaAdvancedFields />
 									</TabsContent>
 								</div>

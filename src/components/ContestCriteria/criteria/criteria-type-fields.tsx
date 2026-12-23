@@ -210,7 +210,12 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 									name={`options.${index}.label`}
 									rules={{ required: t("requiredField") }}
 									render={({ field }) => (
-										<Input className="flex-1 h-8" placeholder={t("option")} {...field} />
+										<FormItem className="flex-1">
+											<FormControl>
+												<Input className="h-8" placeholder={t("option")} {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
 									)}
 								/>
 								<TooltipProvider>
