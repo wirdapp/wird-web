@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 export function debounce<T extends (...args: Parameters<T>) => void>(
 	fn: T,
 	wait = 1,
@@ -7,4 +9,8 @@ export function debounce<T extends (...args: Parameters<T>) => void>(
 		clearTimeout(timeout);
 		timeout = setTimeout(() => fn.apply(this, args), wait);
 	};
+}
+
+export function formatDate(date: string, language: string, format = "D MMM YYYY"): string {
+	return dayjs(date).locale(language).format(format);
 }

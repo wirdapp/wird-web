@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRemoveUserFromContest } from "../../services/members/queries";
 import type { ContestPerson } from "../../types";
-import { getCountryFlagElement, getCountryName } from "../../util/countries";
+import { CountryLabel } from "../../util/countries";
 import { isAdmin, isAtLeastSuperAdmin, isMember, isOwner, Role } from "../../util/roles";
 import { useDashboardData } from "../../util/routes-data";
 import { getFullName, getInitials } from "../../util/user-utils";
@@ -34,7 +34,7 @@ interface UserListItemProps {
 
 const UserListItem: React.FC<UserListItemProps> = ({ student, onChange }) => {
 	const { currentUser } = useDashboardData();
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const removeUserFromContestMutation = useRemoveUserFromContest();
 	const [confirmOpen, setConfirmOpen] = useState(false);
@@ -60,9 +60,6 @@ const UserListItem: React.FC<UserListItemProps> = ({ student, onChange }) => {
 		return "default";
 	};
 
-	const country = student.person_info?.country;
-	const CountryFlag = country ? getCountryFlagElement(country, i18n.language, 16) : null;
-
 	return (
 		<div
 			data-person-id={student.id}
@@ -83,11 +80,11 @@ const UserListItem: React.FC<UserListItemProps> = ({ student, onChange }) => {
 						<Badge variant={getBadgeVariant(student?.contest_role)}>
 							{t(`role.${student?.contest_role}`)}
 						</Badge>
-						{country && CountryFlag && (
-							<span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-								<CountryFlag aria-hidden="true" className="h-4 w-4 object-contain" />
-								{getCountryName(country, i18n.language)}
-							</span>
+						{student.person_info?.country && (
+							<CountryLabel
+								code={student.person_info.country}
+								className="text-sm text-muted-foreground"
+							/>
 						)}
 					</div>
 				</div>

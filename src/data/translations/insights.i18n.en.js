@@ -21,21 +21,14 @@ const insightsI18nEn = {
 	"insights-empty-search": "No members match your search",
 	"insights-error-title": "Could not load the statistics",
 	"insights-error-generic": "Something went wrong while loading the statistics. Please try again.",
-	"insights-error-throttled":
-		"Too many requests were sent in a short time. Please wait a minute and try again.",
-	"insights-error-forbidden": "You don't have permission to view these statistics.",
 	"insights-retry": "Try again",
 
 	// Overview
-	"insights-total-participants": "Participants",
-	"insights-total-submissions": "Submissions",
-	"insights-total-points": "Total points",
 	"insights-average-points": "Average points per participant",
 	"insights-active-7-days": "Active in the last 7 days",
 	"insights-active-30-days": "Active in the last 30 days",
 	"insights-pending-members": "Pending members",
 	"insights-daily-activity": "Daily activity",
-	"insights-series-submissions": "Submissions",
 	"insights-series-active-members": "Active members",
 	"insights-roles-breakdown": "People by role",
 
@@ -44,13 +37,9 @@ const insightsI18nEn = {
 	"insights-all-groups": "All groups",
 	"insights-group": "Group",
 	"insights-col-rank": "Rank",
-	"insights-col-member": "Member",
-	"insights-col-country": "Country",
-	"insights-col-points": "Points",
 	"insights-col-submissions": "Submissions",
 	"insights-col-active-days": "Active days",
 	"insights-col-last-submission": "Last submission",
-	"insights-col-groups": "Groups",
 	"insights-members-count": "{{total}} members",
 	"insights-page-of": "Page {{page}} of {{total}}",
 	"insights-previous": "Previous",
@@ -62,18 +51,14 @@ const insightsI18nEn = {
 	"insights-per-criterion": "Points per criterion",
 	"insights-daily-points": "Points per day",
 	"insights-edit-daily-points": "Edit daily points",
-	"insights-col-criterion": "Criterion",
 	"insights-col-max-points": "Max points",
 	"insights-no-groups": "No groups",
 
 	// Criteria
-	"insights-col-participants": "Participants",
 	"insights-col-completion": "Completion rate",
 	"insights-col-average-points": "Avg. points per submission",
 
 	// Groups
-	"insights-col-group": "Group",
-	"insights-col-members": "Members",
 	"insights-col-average-per-member": "Avg. points per member",
 	"insights-groups-chart": "Total points per group",
 

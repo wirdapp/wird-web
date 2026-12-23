@@ -19,14 +19,14 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { useInsightsMember } from "../../services/insights/queries";
+import { useInsights } from "../../services/insights/queries";
 import { colors } from "../../styles";
-import type { InsightsDateRange } from "../../types";
+import type { InsightsDateRange, InsightsMemberDetail } from "../../types";
+import { CountryLabel } from "../../util/countries";
 import { getFullName } from "../../util/user-utils";
-import { CountryLabel } from "./country-label";
-import { DailyChart } from "./daily-chart";
-import { InsightsError, InsightsSkeleton } from "./insights-states";
-import { useFormatters } from "./use-formatters";
+import { formatDate } from "../../util/utils";
+import { DailyChart } from "./charts";
+import { InsightsStatus } from "./insights-status";
 
 interface MemberDetailSheetProps {
 	memberId: string | undefined;
@@ -34,21 +34,32 @@ interface MemberDetailSheetProps {
 	onClose: () => void;
 }
 
-const Stat: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
-	<div className="flex flex-col rounded-lg bg-muted/50 p-3">
-		<span className="text-xs text-muted-foreground">{label}</span>
-		<span className="font-semibold">{value}</span>
-	</div>
-);
-
 export const MemberDetailSheet: React.FC<MemberDetailSheetProps> = ({
 	memberId,
 	range,
 	onClose,
 }) => {
 	const { t, i18n } = useTranslation();
-	const { formatNumber, formatDate } = useFormatters();
-	const { data, isLoading, isError, error, refetch } = useInsightsMember(memberId, range);
+	const { data, error, refetch } = useInsights<InsightsMemberDetail>(
+		memberId && `members/${memberId}`,
+		range,
+	);
+	const member = data?.member;
+	const stats: [string, React.ReactNode][] = member
+		? [
+				["insights-col-rank", member.rank ?? "—"],
+				["points", member.total_points],
+				["insights-col-submissions", member.submissions_count],
+				["insights-col-active-days", member.active_days],
+				[
+					"insights-col-last-submission",
+					member.last_submission_date
+						? formatDate(member.last_submission_date, i18n.language)
+						: "—",
+				],
+				["country", <CountryLabel key="country" code={member.country} />],
+			]
+		: [];
 
 	return (
 		<Sheet open={!!memberId} onOpenChange={(open) => !open && onClose()}>
@@ -64,104 +75,72 @@ export const MemberDetailSheet: React.FC<MemberDetailSheetProps> = ({
 					</SheetDescription>
 				</SheetHeader>
 				<div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
-					{isLoading ? (
-						<InsightsSkeleton />
-					) : isError ? (
-						<InsightsError error={error} onRetry={refetch} />
+					{!data ? (
+						<InsightsStatus error={error} refetch={refetch} />
 					) : (
-						data && (
-							<>
-								<div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-									<Stat
-										label={t("insights-col-rank")}
-										value={data.member.rank === null ? "—" : formatNumber(data.member.rank)}
-									/>
-									<Stat
-										label={t("insights-col-points")}
-										value={formatNumber(data.member.total_points)}
-									/>
-									<Stat
-										label={t("insights-col-submissions")}
-										value={formatNumber(data.member.submissions_count)}
-									/>
-									<Stat
-										label={t("insights-col-active-days")}
-										value={formatNumber(data.member.active_days)}
-									/>
-									<Stat
-										label={t("insights-col-last-submission")}
-										value={
-											data.member.last_submission_date
-												? formatDate(data.member.last_submission_date)
-												: "—"
-										}
-									/>
-									<Stat
-										label={t("insights-col-country")}
-										value={<CountryLabel code={data.member.country} fallback="—" />}
-									/>
-								</div>
-								<div className="flex flex-wrap gap-1">
-									{data.member.groups.length === 0 ? (
-										<span className="text-sm text-muted-foreground">{t("insights-no-groups")}</span>
-									) : (
-										data.member.groups.map((g) => (
-											<Badge key={g.id} variant="secondary">
-												{g.name}
-											</Badge>
-										))
-									)}
-								</div>
-								<Link
-									to={`/dashboard/results/members?userId=${data.member.id}`}
-									className={cn(buttonVariants({ variant: "outline" }), "self-start")}
-								>
-									{t("insights-edit-daily-points")}
-								</Link>
-								<div className="flex flex-col gap-2">
-									<h3 className="font-semibold">{t("insights-daily-points")}</h3>
-									<DailyChart
-										data={data.daily}
-										series={[
-											{ key: "points", label: t("insights-col-points"), color: colors.orange },
-										]}
-										height={200}
-									/>
-								</div>
-								<div className="flex flex-col gap-2">
-									<h3 className="font-semibold">{t("insights-per-criterion")}</h3>
-									<Table>
-										<TableHeader>
-											<TableRow>
-												<TableHead>{t("insights-col-criterion")}</TableHead>
-												<TableHead>{t("insights-col-submissions")}</TableHead>
-												<TableHead>{t("insights-col-points")}</TableHead>
-												<TableHead>{t("insights-col-max-points")}</TableHead>
+						<>
+							<div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+								{stats.map(([label, value]) => (
+									<div key={label} className="flex flex-col rounded-lg bg-muted/50 p-3">
+										<span className="text-xs text-muted-foreground">{t(label)}</span>
+										<span className="font-semibold">{value}</span>
+									</div>
+								))}
+							</div>
+							<div className="flex flex-wrap gap-1">
+								{data.member.groups.length === 0 ? (
+									<span className="text-sm text-muted-foreground">{t("insights-no-groups")}</span>
+								) : (
+									data.member.groups.map((g) => (
+										<Badge key={g.id} variant="secondary">
+											{g.name}
+										</Badge>
+									))
+								)}
+							</div>
+							<Link
+								to={`/dashboard/results/members?userId=${data.member.id}`}
+								className={cn(buttonVariants({ variant: "outline" }), "self-start")}
+							>
+								{t("insights-edit-daily-points")}
+							</Link>
+							<div className="flex flex-col gap-2">
+								<h3 className="font-semibold">{t("insights-daily-points")}</h3>
+								<DailyChart
+									data={data.daily}
+									series={[{ key: "points", label: t("points"), color: colors.orange }]}
+									height={200}
+								/>
+							</div>
+							<div className="flex flex-col gap-2">
+								<h3 className="font-semibold">{t("insights-per-criterion")}</h3>
+								<Table>
+									<TableHeader>
+										<TableRow>
+											<TableHead>{t("criterion")}</TableHead>
+											<TableHead>{t("insights-col-submissions")}</TableHead>
+											<TableHead>{t("points")}</TableHead>
+											<TableHead>{t("insights-col-max-points")}</TableHead>
+										</TableRow>
+									</TableHeader>
+									<TableBody>
+										{data.per_criterion.map((c) => (
+											<TableRow key={c.criterion_id}>
+												<TableCell>
+													<div className="flex flex-col">
+														<span>{c.label}</span>
+														<span className="text-xs text-muted-foreground">{c.section_label}</span>
+													</div>
+												</TableCell>
+												<TableCell>{c.submissions}</TableCell>
+												<TableCell className="font-semibold">{c.total_points}</TableCell>
+												<TableCell>{c.max_points}</TableCell>
 											</TableRow>
-										</TableHeader>
-										<TableBody>
-											{data.per_criterion.map((c) => (
-												<TableRow key={c.criterion_id}>
-													<TableCell>
-														<div className="flex flex-col">
-															<span>{c.label}</span>
-															<span className="text-xs text-muted-foreground">
-																{c.section_label}
-															</span>
-														</div>
-													</TableCell>
-													<TableCell>{formatNumber(c.submissions)}</TableCell>
-													<TableCell className="font-semibold">
-														{formatNumber(c.total_points)}
-													</TableCell>
-													<TableCell>{formatNumber(c.max_points)}</TableCell>
-												</TableRow>
-											))}
-										</TableBody>
-									</Table>
-								</div>
-							</>
-						)
+										))}
+									</TableBody>
+								</Table>
+							</div>
+						</>
 					)}
 				</div>
 			</SheetContent>

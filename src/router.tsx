@@ -130,14 +130,14 @@ export const router = createBrowserRouter([
 						element: <ContestCriteria />,
 						errorElement: <ErrorBoundary />,
 					},
-					{
-						path: "results/:tab",
+					...(["members", "export"] as const).map((tab) => ({
+						path: `results/${tab}`,
 						loader: (): RouteData => ({
 							title: "results-page",
 						}),
-						element: <ContestResults />,
+						element: <ContestResults tab={tab} />,
 						errorElement: <ErrorBoundary />,
-					},
+					})),
 					{
 						path: "insights",
 						loader: () => redirect("/dashboard/insights/overview"),

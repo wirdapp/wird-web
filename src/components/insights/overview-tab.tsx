@@ -2,19 +2,14 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty } from "@/components/ui/empty";
-import { useInsightsOverview } from "../../services/insights/queries";
+import { useInsights } from "../../services/insights/queries";
 import { colors } from "../../styles";
-import type { InsightsDateRange } from "../../types";
-import { DailyChart } from "./daily-chart";
-import { InsightsError, InsightsSkeleton } from "./insights-states";
-import { useFormatters } from "./use-formatters";
+import type { InsightsDateRange, InsightsOverview } from "../../types";
+import { formatDate } from "../../util/utils";
+import { DailyChart } from "./charts";
+import { InsightsStatus } from "./insights-status";
 
-interface KpiCardProps {
-	label: string;
-	value: string;
-}
-
-const KpiCard: React.FC<KpiCardProps> = ({ label, value }) => (
+const KpiCard: React.FC<{ label: string; value: number }> = ({ label, value }) => (
 	<Card>
 		<CardContent className="flex flex-col gap-1 p-4">
 			<span className="text-sm text-muted-foreground">{label}</span>
@@ -24,46 +19,31 @@ const KpiCard: React.FC<KpiCardProps> = ({ label, value }) => (
 );
 
 export const OverviewTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => {
-	const { t } = useTranslation();
-	const { formatNumber, formatDate } = useFormatters();
-	const { data, isLoading, isError, error, refetch } = useInsightsOverview(range);
+	const { t, i18n } = useTranslation();
+	const { data, error, refetch } = useInsights<InsightsOverview>("overview", range);
 
-	if (isLoading) return <InsightsSkeleton cards />;
-	if (isError) return <InsightsError error={error} onRetry={refetch} />;
-	if (!data || (data.members.total_participants === 0 && data.submissions.total === 0)) {
+	if (!data) return <InsightsStatus error={error} refetch={refetch} />;
+	const { members, submissions, points } = data;
+	if (members.total_participants === 0 && submissions.total === 0) {
 		return <Empty description={t("insights-empty")} className="py-20" />;
 	}
-
-	const { members, submissions, points } = data;
 
 	return (
 		<div className="flex flex-col gap-6">
 			<p className="text-sm text-muted-foreground">
 				{t("insights-range-note", {
-					start: formatDate(data.range.start_date),
-					end: formatDate(data.range.end_date),
+					start: formatDate(data.range.start_date, i18n.language),
+					end: formatDate(data.range.end_date, i18n.language),
 				})}
 			</p>
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-				<KpiCard
-					label={t("insights-total-participants")}
-					value={formatNumber(members.total_participants)}
-				/>
-				<KpiCard label={t("insights-total-submissions")} value={formatNumber(submissions.total)} />
-				<KpiCard label={t("insights-total-points")} value={formatNumber(points.total)} />
-				<KpiCard
-					label={t("insights-average-points")}
-					value={formatNumber(points.average_per_participant)}
-				/>
-				<KpiCard
-					label={t("insights-active-7-days")}
-					value={formatNumber(members.active_last_7_days)}
-				/>
-				<KpiCard
-					label={t("insights-active-30-days")}
-					value={formatNumber(members.active_last_30_days)}
-				/>
-				<KpiCard label={t("insights-pending-members")} value={formatNumber(members.pending)} />
+				<KpiCard label={t("participants")} value={members.total_participants} />
+				<KpiCard label={t("insights-col-submissions")} value={submissions.total} />
+				<KpiCard label={t("totalPoints")} value={points.total} />
+				<KpiCard label={t("insights-average-points")} value={points.average_per_participant} />
+				<KpiCard label={t("insights-active-7-days")} value={members.active_last_7_days} />
+				<KpiCard label={t("insights-active-30-days")} value={members.active_last_30_days} />
+				<KpiCard label={t("insights-pending-members")} value={members.pending} />
 			</div>
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 				<Card className="lg:col-span-2">
@@ -76,7 +56,7 @@ export const OverviewTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =
 							series={[
 								{
 									key: "submissions",
-									label: t("insights-series-submissions"),
+									label: t("insights-col-submissions"),
 									color: colors.orange,
 								},
 								{
@@ -97,7 +77,7 @@ export const OverviewTab: React.FC<{ range: InsightsDateRange }> = ({ range }) =
 							{members.by_role.map(({ role, count }) => (
 								<li key={role} className="flex items-center justify-between py-2 text-sm">
 									<span>{t(`role.${role}`)}</span>
-									<span className="font-semibold">{formatNumber(count)}</span>
+									<span className="font-semibold">{count}</span>
 								</li>
 							))}
 						</ul>

@@ -6,7 +6,7 @@ import type {
 	PointRecordUpdateData,
 } from "../../types";
 import { getCurrentContestId } from "../contests/utils";
-import { insightsKeys } from "../insights/queries";
+import { insightsKey } from "../insights/queries";
 import { ContestResultsService } from "./contest-results.service";
 
 export const contestResultsKeys = {
@@ -64,7 +64,7 @@ export function useCreatePointRecord() {
 				queryKey: contestResultsKeys.memberDaySubmissions(contestId, userId, date),
 			});
 			// Insights shows these points too: refresh it
-			queryClient.invalidateQueries({ queryKey: insightsKeys.all });
+			queryClient.invalidateQueries({ queryKey: insightsKey });
 		},
 	});
 }
@@ -97,7 +97,7 @@ export function useUpdatePointRecord() {
 				queryKey: contestResultsKeys.memberDaySubmissions(contestId, userId, date),
 			});
 			// Insights shows these points too: refresh it
-			queryClient.invalidateQueries({ queryKey: insightsKeys.all });
+			queryClient.invalidateQueries({ queryKey: insightsKey });
 		},
 	});
 }

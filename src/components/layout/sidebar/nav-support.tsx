@@ -1,4 +1,4 @@
-import { Check, Copy, Headset, HeartHandshake, MessageCircle } from "lucide-react";
+import { Copy, Headset, HeartHandshake, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -25,21 +25,15 @@ export function NavSupport() {
 	const { t } = useTranslation();
 	const { setOpenMobile } = useSidebar();
 	const [contactOpen, setContactOpen] = useState(false);
-	const [copied, setCopied] = useState(false);
 
 	if (!supportUrl && !whatsappDigits) {
 		return null;
 	}
 
-	const copyNumber = async () => {
-		try {
-			await navigator.clipboard.writeText(whatsappNumber ?? "");
-			setCopied(true);
-			toast.success(t("support-copied"));
-			setTimeout(() => setCopied(false), 2000);
-		} catch (err) {
-			console.error(err);
-		}
+	const copyNumber = () => {
+		navigator.clipboard
+			.writeText(whatsappNumber ?? "")
+			.then(() => toast.success(t("support-copied")), console.error);
 	};
 
 	return (
@@ -87,7 +81,7 @@ export function NavSupport() {
 								onClick={copyNumber}
 								aria-label={t("support-copy-number")}
 							>
-								{copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+								<Copy className="size-4" />
 							</Button>
 						</div>
 						<a

@@ -10,23 +10,18 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { useInsightsCountries } from "../../services/insights/queries";
-import type { InsightsDateRange } from "../../types";
-import { getCountryName } from "../../util/countries";
-import { InsightsBarChart } from "./bar-chart";
-import { CountryLabel } from "./country-label";
-import { InsightsError, InsightsSkeleton } from "./insights-states";
-import { useFormatters } from "./use-formatters";
+import { useInsights } from "../../services/insights/queries";
+import type { InsightsCountry, InsightsDateRange } from "../../types";
+import { CountryLabel, getCountryName } from "../../util/countries";
+import { InsightsBarChart } from "./charts";
+import { InsightsStatus } from "./insights-status";
 
 export const CountriesTab: React.FC<{ range: InsightsDateRange }> = ({ range }) => {
 	const { t, i18n } = useTranslation();
-	const { formatNumber } = useFormatters();
-	const { data, isLoading, isError, error, refetch } = useInsightsCountries(range);
+	const { data, error, refetch } = useInsights<InsightsCountry[]>("countries", range);
 
-	if (isLoading) return <InsightsSkeleton />;
-	if (isError) return <InsightsError error={error} onRetry={refetch} />;
-	if (!data || data.length === 0)
-		return <Empty description={t("insights-empty")} className="py-20" />;
+	if (!data) return <InsightsStatus error={error} refetch={refetch} />;
+	if (data.length === 0) return <Empty description={t("insights-empty")} className="py-20" />;
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -42,26 +37,26 @@ export const CountriesTab: React.FC<{ range: InsightsDateRange }> = ({ range }) 
 								: t("insights-unknown-country"),
 							value: c.members_count,
 						}))}
-						label={t("insights-col-members")}
+						label={t("members")}
 					/>
 				</CardContent>
 			</Card>
 			<Table>
 				<TableHeader>
 					<TableRow>
-						<TableHead>{t("insights-col-country")}</TableHead>
-						<TableHead>{t("insights-col-members")}</TableHead>
-						<TableHead>{t("insights-col-points")}</TableHead>
+						<TableHead>{t("country")}</TableHead>
+						<TableHead>{t("members")}</TableHead>
+						<TableHead>{t("points")}</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
 					{data.map((row) => (
 						<TableRow key={row.country ?? "unknown"}>
 							<TableCell>
-								<CountryLabel code={row.country} fallback={t("insights-unknown-country")} />
+								{row.country ? <CountryLabel code={row.country} /> : t("insights-unknown-country")}
 							</TableCell>
-							<TableCell>{formatNumber(row.members_count)}</TableCell>
-							<TableCell className="font-semibold">{formatNumber(row.total_points)}</TableCell>
+							<TableCell>{row.members_count}</TableCell>
+							<TableCell className="font-semibold">{row.total_points}</TableCell>
 						</TableRow>
 					))}
 				</TableBody>
