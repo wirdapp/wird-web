@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useApplyAIProposal, useDismissAIProposal } from "../../services/ai/queries";
 import type { AIProposal, AIProposalItem, AIProposalStatus } from "../../types";
 import { ProposalCriterion } from "./proposal-criterion";
+import { ProposalEdit } from "./proposal-edit";
 import { ProposalError } from "./proposal-error";
 import { useAIFormatters } from "./use-ai-formatters";
 
@@ -31,18 +32,22 @@ const StatusBadge: React.FC<{ status: AIProposalStatus }> = ({ status }) => {
 	);
 };
 
+/** Proposals stored before editing existed have no `action`: their items are creates */
+const isEdit = (item: AIProposalItem): boolean => item.action === "update";
+
 interface SectionGroup {
 	key: string;
 	label: string;
 	isNew: boolean;
 	/** `index` is the position in the proposal, which the server uses in its errors */
-	items: { index: number; criterion: AIProposalItem["criterion"] }[];
+	items: { index: number; item: AIProposalItem }[];
 }
 
 /** Groups the items by section, in the order of their first appearance. */
 function groupBySection(items: AIProposalItem[]): SectionGroup[] {
 	const groups = new Map<string, SectionGroup>();
-	items.forEach(({ section, criterion }, index) => {
+	items.forEach((item, index) => {
+		const { section } = item;
 		// New sections with the same label are created once by the server
 		const key = section.id ?? `new:${section.label.trim().toLowerCase()}`;
 		const group = groups.get(key) ?? {
@@ -51,7 +56,7 @@ function groupBySection(items: AIProposalItem[]): SectionGroup[] {
 			isNew: section.id === null,
 			items: [],
 		};
-		group.items.push({ index, criterion });
+		group.items.push({ index, item });
 		groups.set(key, group);
 	});
 	return [...groups.values()];
@@ -59,6 +64,8 @@ function groupBySection(items: AIProposalItem[]): SectionGroup[] {
 
 const ProposalItems: React.FC<{ items: AIProposalItem[] }> = ({ items }) => {
 	const { t } = useTranslation();
+	// Next to edits, the new criteria get a "New" badge so the two kinds are easy to tell apart
+	const hasEdits = items.some(isEdit);
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -75,9 +82,13 @@ const ProposalItems: React.FC<{ items: AIProposalItem[] }> = ({ items }) => {
 						)}
 					</h4>
 					<ul className="flex flex-col gap-2">
-						{group.items.map(({ index, criterion }) => (
-							<ProposalCriterion key={index} criterion={criterion} />
-						))}
+						{group.items.map(({ index, item }) =>
+							item.action === "update" ? (
+								<ProposalEdit key={index} item={item} />
+							) : (
+								<ProposalCriterion key={index} criterion={item.criterion} showNewBadge={hasEdits} />
+							),
+						)}
 					</ul>
 				</div>
 			))}
@@ -105,6 +116,11 @@ export const ProposalCard: React.FC<ProposalCardProps> = ({
 	const dismiss = useDismissAIProposal();
 
 	const { status, items, result } = proposal;
+	const editCount = items.filter(isEdit).length;
+	const newCount = items.length - editCount;
+	// What was done, from the outcome of every item (results stored before editing have no `action`)
+	const editedCount = result?.created.filter((entry) => entry.action === "update").length ?? 0;
+	const createdCount = (result?.created.length ?? items.length) - editedCount;
 	const busy = apply.isPending || dismiss.isPending;
 	const error = apply.error ?? dismiss.error;
 	const failedAction = apply.isError ? "apply" : dismiss.isError ? "dismiss" : null;
@@ -154,7 +170,11 @@ export const ProposalCard: React.FC<ProposalCardProps> = ({
 					<Button disabled={busy} onClick={() => run("apply")}>
 						{apply.isPending
 							? t("ai-chat-proposal-applying")
-							: t("ai-chat-proposal-apply", { count: items.length })}
+							: editCount === 0
+								? t("ai-chat-proposal-apply", { count: items.length })
+								: newCount === 0
+									? t("ai-chat-proposal-apply-edits", { count: editCount })
+									: t("ai-chat-proposal-apply-mixed", { created: newCount, edited: editCount })}
 					</Button>
 					<Button variant="outline" disabled={busy} onClick={() => run("dismiss")}>
 						{t("ai-chat-proposal-dismiss")}
@@ -169,7 +189,14 @@ export const ProposalCard: React.FC<ProposalCardProps> = ({
 			{status === "applied" && (
 				<div className="flex flex-col gap-1 text-sm">
 					<p className="font-medium text-green-800">
-						{t("ai-chat-proposal-created", { count: result?.created.length ?? items.length })}
+						{editedCount === 0
+							? t("ai-chat-proposal-created", { count: createdCount })
+							: createdCount === 0
+								? t("ai-chat-proposal-edited", { count: editedCount })
+								: t("ai-chat-proposal-applied-mixed", {
+										created: createdCount,
+										edited: editedCount,
+									})}
 					</p>
 					{result && (
 						<p className="text-muted-foreground wrap-anywhere">

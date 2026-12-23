@@ -79,15 +79,74 @@ export type AIProposalCriterion =
 	| AIProposalMultiCheckboxCriterion
 	| AIProposalUserInputCriterion;
 
-export interface AIProposalItem {
-	/** `id` is null when the section does not exist yet: applying the proposal creates it */
-	section: { id: UUID | null; label: string };
+/** A section as the proposal shows it. `id` is null when the section does not exist yet: applying the proposal creates it */
+export interface AIProposalSection {
+	id: UUID | null;
+	label: string;
+}
+
+/** A new criterion. Proposals stored before editing existed have no `action`: they are creates */
+export interface AIProposalCreateItem {
+	action?: "create";
+	section: AIProposalSection;
 	criterion: AIProposalCriterion;
 }
 
+/** The fields of a criterion an edit can change, all optional (only the changed ones are sent) */
+interface AIProposalCriterionFields {
+	label: string;
+	description: string;
+	points: number;
+	visible: boolean;
+	active: boolean;
+	/** `YYYY-MM-DD` */
+	activate_on_dates: string[];
+	deactivate_on_dates: string[];
+	lower_bound: number;
+	upper_bound: number;
+	checked_label: string;
+	unchecked_label: string;
+	allow_multiline: boolean;
+	partial_points: boolean;
+	/** The FULL new list, the ids of the options that stay are kept */
+	options: AIProposalOption[];
+}
+
+/** The new values of ONLY the fields that change, the type itself never changes */
+export type AIProposalCriterionChanges = Partial<AIProposalCriterionFields> & {
+	resourcetype: AIProposalCriterion["resourcetype"];
+};
+
+/** The previous values of exactly the fields in `criterion`, plus the old section when it moves */
+export type AIProposalCriterionBefore = Partial<AIProposalCriterionFields> & {
+	section?: AIProposalSection;
+};
+
+/** An edit of an existing criterion of the contest */
+export interface AIProposalUpdateItem {
+	action: "update";
+	criterion_id: UUID;
+	/** The CURRENT label: the title of the card (the new one, if any, is in `criterion.label`) */
+	label: string;
+	/** Where the criterion is after the edit */
+	section: AIProposalSection;
+	criterion: AIProposalCriterionChanges;
+	before: AIProposalCriterionBefore;
+}
+
+export type AIProposalItem = AIProposalCreateItem | AIProposalUpdateItem;
+
 export interface AIProposalResult {
-	/** `created[i]` belongs to `items[i]` */
-	created: { criterion_id: UUID; section_id: UUID; label: string; resourcetype: string }[];
+	/** One entry per item, `created[i]` belongs to `items[i]` (edits included) */
+	created: {
+		criterion_id: UUID;
+		section_id: UUID;
+		/** The new label for an edit */
+		label: string;
+		resourcetype: string;
+		/** Missing in results stored before editing existed: a create */
+		action?: "create" | "update";
+	}[];
 	sections_created: { id: UUID; label: string }[];
 	/** ISO 8601 */
 	applied_at: string;

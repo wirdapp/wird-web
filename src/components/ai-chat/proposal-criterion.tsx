@@ -1,12 +1,8 @@
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
-import {
-	FieldTypes,
-	FieldTypesIcons,
-	FieldTypesOptions,
-} from "../../services/contest-criteria/consts";
 import type { AIProposalCriterion, AIProposalOption } from "../../types";
+import { CriterionTypeBadge } from "./criterion-type-badge";
 
 // Every label, description and option below comes from the model: it is only rendered as plain
 // React text, never as HTML or markdown.
@@ -15,7 +11,8 @@ interface OptionListProps {
 	options: AIProposalOption[];
 }
 
-const formatOptionPoints = (points: number): string => (points > 0 ? `+${points}` : `${points}`);
+export const formatOptionPoints = (points: number): string =>
+	points > 0 ? `+${points}` : `${points}`;
 
 /**
  * The correct options (points > 0) get a "✓" mark and a hidden "Correct answer" text, so colour is
@@ -109,13 +106,16 @@ const CriterionDetail: React.FC<{ criterion: AIProposalCriterion }> = ({ criteri
 
 interface ProposalCriterionProps {
 	criterion: AIProposalCriterion;
+	/** Marks the new criteria of a proposal that also edits existing ones */
+	showNewBadge?: boolean;
 }
 
 /** A compact row: label, type, points, type specific detail and the description. */
-export const ProposalCriterion: React.FC<ProposalCriterionProps> = ({ criterion }) => {
+export const ProposalCriterion: React.FC<ProposalCriterionProps> = ({
+	criterion,
+	showNewBadge,
+}) => {
 	const { t } = useTranslation();
-	const typeOption = FieldTypesOptions.find((option) => option.value === criterion.resourcetype);
-	const Icon = FieldTypesIcons[criterion.resourcetype] ?? FieldTypesIcons[FieldTypes.Text];
 
 	return (
 		<li className="flex flex-col gap-1 rounded-lg border bg-white px-3 py-2 text-sm">
@@ -123,12 +123,12 @@ export const ProposalCriterion: React.FC<ProposalCriterionProps> = ({ criterion 
 				<span dir="auto" className="min-w-0 font-medium wrap-anywhere">
 					{criterion.label}
 				</span>
-				{typeOption && (
-					<Badge variant="outline" className="gap-1 font-normal">
-						<Icon className="size-3.5 shrink-0" aria-hidden="true" />
-						{t(typeOption.label)}
+				{showNewBadge && (
+					<Badge variant="secondary" className="font-normal">
+						{t("ai-chat-proposal-badge-new")}
 					</Badge>
 				)}
+				<CriterionTypeBadge resourcetype={criterion.resourcetype} />
 				<span className="ms-auto whitespace-nowrap text-muted-foreground">
 					{t("ai-chat-proposal-points", { points: criterion.points })}
 				</span>

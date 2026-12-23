@@ -15,6 +15,18 @@ function collectMessages(value: unknown): string[] {
 	return [];
 }
 
+/** Known messages of the server for an edit that can not be applied any more, shown in our language */
+const STALE_MESSAGES: Record<string, string> = {
+	"criterion not found in this contest": "ai-chat-proposal-error-missing",
+	"the criterion changed since the proposal was made": "ai-chat-proposal-error-changed",
+};
+
+/** The label of the criterion an error belongs to: the current one for an edit */
+function itemLabel(item: AIProposalItem | undefined): string {
+	if (!item) return "";
+	return item.action === "update" ? item.label : item.criterion.label;
+}
+
 interface ProposalErrorProps {
 	/** The error of the failed apply or dismiss request */
 	error: unknown;
@@ -66,8 +78,10 @@ export const ProposalError: React.FC<ProposalErrorProps> = ({ error, items, onRe
 							<li key={itemError.index} dir="auto">
 								{t("ai-chat-proposal-error-item", {
 									number: itemError.index + 1,
-									label: items[itemError.index]?.criterion.label ?? "",
-									message: collectMessages(itemError.errors).join(" "),
+									label: itemLabel(items[itemError.index]),
+									message: collectMessages(itemError.errors)
+										.map((text) => (STALE_MESSAGES[text] ? t(STALE_MESSAGES[text]) : text))
+										.join(" "),
 								})}
 							</li>
 						))}
