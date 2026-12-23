@@ -15,14 +15,19 @@ interface OptionListProps {
 	options: AIProposalOption[];
 }
 
-/** The correct options get a "✓" mark and a hidden "Correct answer" text, so colour is not the only hint */
+const formatOptionPoints = (points: number): string => (points > 0 ? `+${points}` : `${points}`);
+
+/**
+ * The correct options (points > 0) get a "✓" mark and a hidden "Correct answer" text, so colour is
+ * not the only hint. Each one shows its points ("+3", "-1", "0").
+ */
 const OptionList: React.FC<OptionListProps> = ({ options }) => {
 	const { t } = useTranslation();
 
 	return (
 		<ul className="flex flex-col gap-0.5">
 			{options.map((option) => (
-				<li key={option.id} dir="auto" className="flex gap-1.5 wrap-anywhere">
+				<li key={option.id} className="flex gap-1.5 wrap-anywhere">
 					<span
 						aria-hidden="true"
 						className={option.is_correct ? "font-bold text-green-700" : "invisible"}
@@ -30,8 +35,17 @@ const OptionList: React.FC<OptionListProps> = ({ options }) => {
 						✓
 					</span>
 					{option.is_correct && <span className="sr-only">{t("ai-chat-proposal-correct")}: </span>}
-					<span className={option.is_correct ? "font-medium text-foreground" : undefined}>
+					<span
+						dir="auto"
+						className={option.is_correct ? "font-medium text-foreground" : undefined}
+					>
 						{option.label}
+					</span>
+					<span dir="ltr" aria-hidden="true" className="ms-auto whitespace-nowrap tabular-nums">
+						{formatOptionPoints(option.points)}
+					</span>
+					<span className="sr-only">
+						{t("ai-chat-proposal-points", { points: formatOptionPoints(option.points) })}
 					</span>
 				</li>
 			))}
@@ -65,7 +79,7 @@ const CriterionDetail: React.FC<{ criterion: AIProposalCriterion }> = ({ criteri
 		case "RadioCriterion":
 			return (
 				<>
-					<p>{t("ai-chat-proposal-detail-radio")}</p>
+					<p>{t("ai-chat-proposal-detail-radio-points")}</p>
 					<OptionList options={criterion.options} />
 				</>
 			);
@@ -73,8 +87,11 @@ const CriterionDetail: React.FC<{ criterion: AIProposalCriterion }> = ({ criteri
 			return (
 				<>
 					<p>
-						{t("ai-chat-proposal-detail-multi")}
-						{criterion.partial_points && ` · ${t("ai-chat-proposal-detail-partial")}`}
+						{t(
+							criterion.partial_points
+								? "ai-chat-proposal-detail-multi-points"
+								: "ai-chat-proposal-detail-multi",
+						)}
 					</p>
 					<OptionList options={criterion.options} />
 				</>

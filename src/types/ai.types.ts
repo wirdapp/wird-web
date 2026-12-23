@@ -26,9 +26,12 @@ export type AIMessageRole = "user" | "assistant";
 export type AIProposalStatus = "pending" | "applied" | "dismissed";
 
 export interface AIProposalOption {
-	id: UUID;
+	id: string;
 	label: string;
+	/** `points > 0` */
 	is_correct: boolean;
+	/** Points of this option (whole number, may be negative) */
+	points: number;
 }
 
 interface AIProposalCriterionBase {
@@ -60,6 +63,7 @@ export interface AIProposalRadioCriterion extends AIProposalCriterionBase {
 export interface AIProposalMultiCheckboxCriterion extends AIProposalCriterionBase {
 	resourcetype: "MultiCheckboxCriterion";
 	options: AIProposalOption[];
+	/** True: the chosen options are summed. False: all or nothing */
 	partial_points: boolean;
 }
 
