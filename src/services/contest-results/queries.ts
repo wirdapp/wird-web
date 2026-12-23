@@ -1,24 +1,16 @@
 import { type UseQueryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
 	CreateExportJobData,
-	DailySubmissionSummary,
-	LeaderboardEntry,
-	MemberResult,
 	PointRecord,
 	PointRecordCreateData,
 	PointRecordUpdateData,
 } from "../../types";
 import { getCurrentContestId } from "../contests/utils";
+import { insightsKeys } from "../insights/queries";
 import { ContestResultsService } from "./contest-results.service";
 
 export const contestResultsKeys = {
 	all: ["contestResults"] as const,
-	leaderboard: (contestId: string | undefined) =>
-		[...contestResultsKeys.all, "leaderboard", { contestId }] as const,
-	results: (contestId: string | undefined) =>
-		[...contestResultsKeys.all, "results", { contestId }] as const,
-	memberResults: (contestId: string | undefined, userId: string) =>
-		[...contestResultsKeys.all, "memberResults", { contestId, userId }] as const,
 	memberDaySubmissions: (contestId: string | undefined, userId: string, date: string) =>
 		[...contestResultsKeys.all, "memberDaySubmissions", { contestId, userId, date }] as const,
 	exportJobs: (contestId: string | undefined) =>
@@ -26,56 +18,6 @@ export const contestResultsKeys = {
 	exportJob: (contestId: string | undefined, jobId: string) =>
 		[...contestResultsKeys.all, "exportJob", { contestId, jobId }] as const,
 };
-
-export function useLeaderboard(
-	contestId?: string,
-	options: Omit<
-		UseQueryOptions<LeaderboardEntry[], Error>,
-		"queryKey" | "queryFn" | "enabled"
-	> = {},
-) {
-	const cid = contestId ? String(contestId) : getCurrentContestId();
-	return useQuery({
-		queryKey: contestResultsKeys.leaderboard(cid),
-		queryFn: () => ContestResultsService.leaderboard({ contestId: cid }),
-		enabled: !!cid,
-		...options,
-	});
-}
-
-export function useContestResults(
-	contestId?: string,
-	options: Omit<
-		UseQueryOptions<DailySubmissionSummary[], Error>,
-		"queryKey" | "queryFn" | "enabled"
-	> = {},
-) {
-	const cid = contestId ? String(contestId) : getCurrentContestId();
-	return useQuery({
-		queryKey: contestResultsKeys.results(cid),
-		queryFn: () => ContestResultsService.getResults({ contestId: cid }),
-		enabled: !!cid,
-		...options,
-	});
-}
-
-export function useMemberResults(
-	userId: string | undefined,
-	contestId?: string,
-	options: Omit<UseQueryOptions<MemberResult, Error>, "queryKey" | "queryFn" | "enabled"> = {},
-) {
-	const cid = contestId ? String(contestId) : getCurrentContestId();
-	return useQuery({
-		queryKey: contestResultsKeys.memberResults(cid, userId ?? ""),
-		queryFn: () =>
-			ContestResultsService.getMemberResults({
-				userId: userId!,
-				contestId: cid,
-			}),
-		enabled: !!cid && !!userId,
-		...options,
-	});
-}
 
 export function useMemberDaySubmissions(
 	userId: string | undefined,
@@ -121,12 +63,8 @@ export function useCreatePointRecord() {
 			queryClient.invalidateQueries({
 				queryKey: contestResultsKeys.memberDaySubmissions(contestId, userId, date),
 			});
-			queryClient.invalidateQueries({
-				queryKey: contestResultsKeys.memberResults(contestId, userId),
-			});
-			queryClient.invalidateQueries({
-				queryKey: contestResultsKeys.leaderboard(contestId),
-			});
+			// Insights shows these points too: refresh it
+			queryClient.invalidateQueries({ queryKey: insightsKeys.all });
 		},
 	});
 }
@@ -158,12 +96,8 @@ export function useUpdatePointRecord() {
 			queryClient.invalidateQueries({
 				queryKey: contestResultsKeys.memberDaySubmissions(contestId, userId, date),
 			});
-			queryClient.invalidateQueries({
-				queryKey: contestResultsKeys.memberResults(contestId, userId),
-			});
-			queryClient.invalidateQueries({
-				queryKey: contestResultsKeys.leaderboard(contestId),
-			});
+			// Insights shows these points too: refresh it
+			queryClient.invalidateQueries({ queryKey: insightsKeys.all });
 		},
 	});
 }

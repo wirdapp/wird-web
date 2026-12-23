@@ -61,6 +61,7 @@ const insightsI18nAr = {
 	"insights-member-details": "تفاصيل العضو",
 	"insights-per-criterion": "النقاط لكل معيار",
 	"insights-daily-points": "النقاط لكل يوم",
+	"insights-edit-daily-points": "تعديل النقاط اليومية",
 	"insights-col-criterion": "المعيار",
 	"insights-col-max-points": "الحد الأقصى للنقاط",
 	"insights-no-groups": "بدون مجموعات",

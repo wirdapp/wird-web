@@ -9,7 +9,6 @@ import Home from "./components/Home";
 import { Insights } from "./components/insights";
 import Login from "./components/Login";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
-import Leaderboard from "./components/leaderboard";
 import Signup from "./components/Signup";
 import Students from "./components/users";
 import "dayjs/locale/ar";
@@ -99,14 +98,6 @@ export const router = createBrowserRouter([
 							title: "contest-information",
 						}),
 						element: <Competition />,
-						errorElement: <ErrorBoundary />,
-					},
-					{
-						path: "leaderboard",
-						loader: (): RouteData => ({
-							title: "leaders-board",
-						}),
-						element: <Leaderboard />,
 						errorElement: <ErrorBoundary />,
 					},
 					{

@@ -6,7 +6,7 @@ const sidebarI18nAr = {
 	participants: "المشاركون",
 	criterias: "المعايير",
 	"text-inputs": "مراجعة المدخلات النصية",
-	"results-page": "مشاهدة النتائج",
+	"results-page": "تعديل النقاط والتصدير",
 	"extract-results": "استخراج النتائج",
 	"groups-page": "المجموعات",
 	"top-3-rank": " الثلاثة الأوائل",
