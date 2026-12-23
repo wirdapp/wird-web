@@ -14,7 +14,6 @@ Public-facing pages and admin dashboard for the Wird app — a platform for mana
 - **i18n:** i18next (Arabic default, English supported, RTL)
 - **HTTP:** Axios with token refresh interceptors
 - **Linting/Formatting:** Biome
-- **Testing:** Vitest
 
 ## Getting Started
 
@@ -36,7 +35,6 @@ bun dev            # Start dev server
 bun run build      # Production build (output: build/)
 bun run build:dev  # Development build
 bun run preview    # Preview production build
-bun test           # Run tests (Vitest)
 bun run lint       # Lint with Biome
 bun run lint:fix   # Lint and auto-fix
 bun run format     # Format with Biome
