@@ -2,6 +2,7 @@ import { createBrowserRouter, redirect } from "react-router";
 import { AIChat } from "./components/ai-chat";
 import Competition from "./components/Competition";
 import ContestCriteria from "./components/ContestCriteria";
+import { CriterionEditPage } from "./components/ContestCriteria/criterion-edit-page";
 import { ContestResults } from "./components/contest-results";
 import EditProfile from "./components/EditProfile";
 import Groups from "./components/Groups";
@@ -128,6 +129,14 @@ export const router = createBrowserRouter([
 							title: "criterias",
 						}),
 						element: <ContestCriteria />,
+						errorElement: <ErrorBoundary />,
+					},
+					{
+						path: "contest-criteria/:criterionId/edit",
+						loader: (): RouteData => ({
+							title: "criterias",
+						}),
+						element: <CriterionEditPage />,
 						errorElement: <ErrorBoundary />,
 					},
 					...(["members", "export"] as const).map((tab) => ({

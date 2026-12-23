@@ -3,7 +3,7 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 import { Empty } from "@/components/ui/empty";
 import { useContestCriteria } from "./criteria/use-contest-criteria";
-import { CriterionField } from "./criterion-field";
+import { CriterionPreview } from "./criterion-preview";
 import { useContestSections } from "./sections/use-contest-sections";
 
 export const ContestPreview: React.FC = () => {
@@ -35,16 +35,7 @@ export const ContestPreview: React.FC = () => {
 										key={c.id}
 										className="mx-[-6px] p-4 px-1.5 rounded border-b border-muted last:border-b-0"
 									>
-										<div className="flex justify-between items-center mb-2">
-											<span className="font-semibold">{c.label}</span>
-											<span className="text-muted-foreground italic text-sm">
-												({t("points", { count: c.points })})
-											</span>
-										</div>
-										{c.description && (
-											<p className="text-sm text-muted-foreground mb-2">{c.description}</p>
-										)}
-										<CriterionField criterion={c as never} />
+										<CriterionPreview criterion={c as never} />
 									</div>
 								))}
 							</div>

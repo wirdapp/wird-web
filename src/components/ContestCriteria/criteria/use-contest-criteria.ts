@@ -1,12 +1,10 @@
 import { useCallback, useMemo } from "react";
-import { ContestCriteriaService } from "../../../services/contest-criteria/contest-criteria.service";
 import {
 	useAddCriteria,
 	useDeleteCriteria,
-	useUpdateCriteria,
 	useUpdateCriteriaOrder,
 } from "../../../services/contest-criteria/queries";
-import type { Criterion, CriterionCreateData, CriterionUpdateData, UUID } from "../../../types";
+import type { Criterion, CriterionCreateData, UUID } from "../../../types";
 import { useContestCriteriaContext } from "../contest-criteria-context";
 
 interface UseContestCriteriaOptions {
@@ -17,9 +15,7 @@ interface UseContestCriteriaReturn {
 	criteriaItems: Criterion[];
 	loading: boolean;
 	actions: {
-		getById: (id: string) => Promise<Criterion>;
 		add: (criterion: CriterionCreateData) => Promise<void>;
-		update: (id: string, criterion: CriterionUpdateData) => Promise<void>;
 		remove: (id: string) => Promise<void>;
 		updateOrder: (newCriteriaItems: Criterion[]) => Promise<Criterion[]>;
 	};
@@ -30,26 +26,14 @@ export function useContestCriteria({
 }: UseContestCriteriaOptions = {}): UseContestCriteriaReturn {
 	const { criteria } = useContestCriteriaContext();
 	const addCriteriaMutation = useAddCriteria();
-	const updateCriteriaMutation = useUpdateCriteria();
 	const deleteCriteriaMutation = useDeleteCriteria();
 	const updateCriteriaOrderMutation = useUpdateCriteriaOrder();
-
-	const getById = useCallback(async (id: string): Promise<Criterion> => {
-		return await ContestCriteriaService.getById({ id });
-	}, []);
 
 	const add = useCallback(
 		async (criterion: CriterionCreateData): Promise<void> => {
 			await addCriteriaMutation.mutateAsync(criterion);
 		},
 		[addCriteriaMutation],
-	);
-
-	const update = useCallback(
-		async (id: string, criterion: CriterionUpdateData): Promise<void> => {
-			await updateCriteriaMutation.mutateAsync({ id, criterion });
-		},
-		[updateCriteriaMutation],
 	);
 
 	const remove = useCallback(
@@ -84,13 +68,11 @@ export function useContestCriteria({
 
 	const actions = useMemo(
 		() => ({
-			getById,
 			add,
-			update,
 			remove,
 			updateOrder,
 		}),
-		[getById, add, update, remove, updateOrder],
+		[add, remove, updateOrder],
 	);
 
 	return {

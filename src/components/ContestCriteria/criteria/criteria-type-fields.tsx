@@ -1,11 +1,9 @@
 import { TrashIcon } from "@heroicons/react/20/solid";
-import { Info } from "lucide-react";
 import type React from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 // @ts-expect-error - uuid types not installed
 import { v4 as uuidv4 } from "uuid";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -13,17 +11,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldTypes } from "../../../services/contest-criteria/consts";
 import type { CriterionOption } from "../../../types";
-import { CriteriaTypeSelect } from "./criteria-type-select";
 
-interface CriteriaTypeFieldsProps {
-	isEdit: boolean;
-}
-
-export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }) => {
+export const CriteriaTypeFields: React.FC = () => {
 	const { t } = useTranslation();
 	const form = useFormContext();
 	const selectedType: string | undefined = form.watch("resourcetype");
 	const options: CriterionOption[] = form.watch("options") || [];
+	// The server computes the points of these from their options
+	const pointsFromOptions =
+		selectedType === FieldTypes.Radio ||
+		(selectedType === FieldTypes.MultipleChoices && form.watch("partial_points"));
 
 	const addOption = () => {
 		const currentOptions: CriterionOption[] = form.getValues("options") ?? [];
@@ -47,31 +44,6 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 
 	return (
 		<div className="space-y-4">
-			{isEdit && (
-				<Alert>
-					<Info className="h-4 w-4" />
-					<AlertDescription>{t("criteria-type-change-warning")}</AlertDescription>
-				</Alert>
-			)}
-			<FormField
-				control={form.control}
-				name="resourcetype"
-				rules={{ required: t("requiredField") }}
-				render={({ field }) => (
-					<FormItem>
-						<FormLabel>{t("criteria-type")}</FormLabel>
-						<FormControl>
-							<CriteriaTypeSelect
-								value={field.value}
-								onChange={field.onChange}
-								disabled={isEdit}
-								title={t("criteria-type")}
-							/>
-						</FormControl>
-						<FormMessage />
-					</FormItem>
-				)}
-			/>
 			{selectedType === FieldTypes.Text && (
 				<FormField
 					control={form.control}
@@ -79,7 +51,7 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 					render={({ field }) => (
 						<FormItem className="flex items-center gap-2 space-y-0">
 							<FormControl>
-								<Checkbox checked={field.value} onCheckedChange={field.onChange} />
+								<Checkbox checked={!!field.value} onCheckedChange={field.onChange} />
 							</FormControl>
 							<FormLabel className="font-normal">{t("allow-multiline")}</FormLabel>
 						</FormItem>
@@ -162,9 +134,29 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 					render={({ field }) => (
 						<FormItem className="flex items-center gap-2 space-y-0">
 							<FormControl>
-								<Checkbox checked={field.value} onCheckedChange={field.onChange} />
+								<Checkbox checked={!!field.value} onCheckedChange={field.onChange} />
 							</FormControl>
 							<FormLabel className="font-normal">{t("partial-points")}</FormLabel>
+						</FormItem>
+					)}
+				/>
+			)}
+			{!pointsFromOptions && (
+				<FormField
+					control={form.control}
+					name="points"
+					render={({ field }) => (
+						<FormItem>
+							<FormLabel>{t("criteria-points")}</FormLabel>
+							<FormControl>
+								<Input
+									type="number"
+									min={1}
+									{...field}
+									onChange={(e) => field.onChange(Number(e.target.value))}
+								/>
+							</FormControl>
+							<FormMessage />
 						</FormItem>
 					)}
 				/>
@@ -174,6 +166,16 @@ export const CriteriaTypeFields: React.FC<CriteriaTypeFieldsProps> = ({ isEdit }
 					<Label>
 						{t("options")} / {t("criteria-points")}:
 					</Label>
+					{/* Errors about the options as a whole, e.g. "at least 2 options are needed" */}
+					<FormField
+						control={form.control}
+						name="options"
+						render={() => (
+							<FormItem>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
 					<p className="text-sm text-muted-foreground">
 						{t(
 							selectedType === FieldTypes.MultipleChoices && !form.watch("partial_points")

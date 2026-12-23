@@ -27,6 +27,7 @@ import { isAxiosError } from "axios";
 import type React from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -155,7 +156,7 @@ export const SectionCriteriaList: React.FC<SectionCriteriaListProps> = ({ sectio
 		sectionId: section.id,
 	});
 	const [addCriteriaVisible, setAddCriteriaVisible] = useState(false);
-	const [activeCriterion, setActiveCriterion] = useState<UUID | null>(null);
+	const navigate = useNavigate();
 
 	const sensors = useSensors(
 		useSensor(PointerSensor),
@@ -203,10 +204,7 @@ export const SectionCriteriaList: React.FC<SectionCriteriaListProps> = ({ sectio
 							<SortableCriterionItem
 								key={item.id}
 								item={item}
-								onEdit={() => {
-									setActiveCriterion(item.id);
-									setAddCriteriaVisible(true);
-								}}
+								onEdit={() => navigate(`/dashboard/contest-criteria/${item.id}/edit`)}
 								onDelete={() => handleDelete(item.id)}
 							/>
 						))}
@@ -217,23 +215,16 @@ export const SectionCriteriaList: React.FC<SectionCriteriaListProps> = ({ sectio
 				variant="outline"
 				size="sm"
 				className="border-dashed"
-				onClick={() => {
-					setActiveCriterion(null);
-					setAddCriteriaVisible(true);
-				}}
+				onClick={() => setAddCriteriaVisible(true)}
 			>
 				<PlusIcon className="h-4 w-4" />
 				{t("add-criteria")}
 			</Button>
 			<CriteriaFormPopup
-				criterionId={activeCriterion}
 				section={section}
 				index={criteriaItems.length}
 				open={addCriteriaVisible}
-				onClose={() => {
-					setAddCriteriaVisible(false);
-					setActiveCriterion(null);
-				}}
+				onClose={() => setAddCriteriaVisible(false)}
 			/>
 		</div>
 	);
