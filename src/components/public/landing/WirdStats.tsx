@@ -44,61 +44,31 @@ export function WirdStats() {
 					/>
 				</div>
 				{sortedCountries.length > 0 && (
-					<div className="flex flex-row flex-wrap gap-0 md:gap-4 items-start py-4 w-full md:items-center">
-						<div className="flex gap-3 text-start p-4 w-full md:w-52">
+					<div className="flex flex-col items-center gap-2 py-4 w-full">
+						<div className="flex items-center gap-3">
 							<Globe className="h-10 text-rose-600" />
 							<div className="text-lg font-bold text-gray-600">
 								{t("wirdStats.membersPerCountry")}
 							</div>
 						</div>
-						{sortedCountries.slice(0, 3).map((country) => {
-							const Flag = getCountryFlagElement(country.country, locale, 30);
-							return (
-								<StatCard
-									small
-									ghost
-									key={country.country}
-									title={getCountryName(country.country, locale)}
-									value={country.country_count}
-									icon={<Flag className="h-10" />}
-									classNames={{
-										root: "p-6 min-w-[50%] w-1/2 md:min-w-0 md:w-auto",
-									}}
-								/>
-							);
-						})}
-						{sortedCountries.length > 3 && (
-							<StatCard
-								ghost
-								classNames={{
-									root: "p-6 min-w-[50%] w-1/2 md:min-w-0 md:w-auto self-center",
-									content: "justify-center",
-								}}
-								small
-								title={
-									<span
-										// biome-ignore lint/security/noDangerouslySetInnerHtml: trusted i18n string
-										dangerouslySetInnerHTML={{
-											__html: t("wirdStats.inCountries", {
-												count: sortedCountries.length - 3,
-											}),
+						<div className="flex flex-wrap justify-center w-full">
+							{sortedCountries.map((country) => {
+								const Flag = getCountryFlagElement(country.country, locale, 30);
+								return (
+									<StatCard
+										small
+										ghost
+										key={country.country}
+										title={getCountryName(country.country, locale)}
+										value={country.country_count}
+										icon={<Flag className="h-10" />}
+										classNames={{
+											root: "p-3 flex-none w-1/2 sm:w-1/3 md:w-48",
 										}}
 									/>
-								}
-								value={
-									<span
-										// biome-ignore lint/security/noDangerouslySetInnerHtml: trusted i18n string
-										dangerouslySetInnerHTML={{
-											__html: t("wirdStats.membersCount", {
-												count: sortedCountries
-													.slice(3)
-													.reduce((acc: number, c) => acc + c.country_count, 0),
-											}),
-										}}
-									/>
-								}
-							/>
-						)}
+								);
+							})}
+						</div>
 					</div>
 				)}
 			</div>
